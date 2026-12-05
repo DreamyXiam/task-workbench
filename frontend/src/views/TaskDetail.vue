@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed,onMounted,ref } from 'vue'
+import { computed,onBeforeUnmount,onMounted,ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api,errorText } from '../api'
 import { useAuth } from '../stores/auth'
@@ -16,13 +16,14 @@ const auth=useAuth(),route=useRoute(),task=ref<Row|null>(null),tab=ref('work'),{
 const taskActions=['confirm-assign','summarize','accept','reject','deadline','urge','cancel'],subActions=['receive','assign','progress','submit','withdraw','extend','transfer']
 const reports=computed(()=>reportEvents(task.value??{}))
 const requests=computed(()=>[...(task.value?.deadlineRequests??[]).map((r:Row)=>({...r,kind:'延期申请',resource:'deadline-requests'})),...(task.value?.collaborationRequests??[]).map((r:Row)=>({...r,kind:'协办确认',resource:'collaborations'}))])
-let quietInFlight=false
-function load(quiet=false){if(quiet){if(quietInFlight)return;quietInFlight=true;const requestedId=String(route.params.id);api.get('/tasks/'+encodeURIComponent(requestedId)).then(v=>{if(String(route.params.id)===requestedId){task.value=v;markDataUpdated()}}).catch(e=>operationError.value=errorText(e)).finally(()=>quietInFlight=false);return}run(()=>api.get('/tasks/'+encodeURIComponent(String(route.params.id))),v=>task.value=v)}
+let quietInFlight=false,quietSeq=0,alive=true
+onBeforeUnmount(()=>{alive=false;quietSeq++})
+function load(quiet=false,fromPoll=false){if(quiet){if(quietInFlight)return;quietInFlight=true;const seq=++quietSeq;const requestedId=String(route.params.id);api.get('/tasks/'+encodeURIComponent(requestedId)).then(v=>{if(alive&&seq===quietSeq&&String(route.params.id)===requestedId){task.value=v;if(fromPoll)operationError.value='';markDataUpdated()}}).catch(e=>{if(alive&&seq===quietSeq&&!fromPoll)operationError.value=errorText(e)}).finally(()=>{if(seq===quietSeq)quietInFlight=false});return}run(()=>api.get('/tasks/'+encodeURIComponent(String(route.params.id))),v=>task.value=v)}
 function act(a:string,row:Row,res='tasks'){action.value=a;actionRow.value=a==='progress'?{...row,reportFields:task.value?.keyWorkData?.fields??[]}:row;resource.value=res;dialog.value=true;operationError.value=''}
 async function sendComment(){if(!comment.value.trim()||busy.value)return;busy.value=true;operationError.value='';try{await api.post(`/tasks/${task.value!.id}/comments`,{content:comment.value,mentions:mentions.value});comment.value='';mentions.value=[];load(true)}catch(e){operationError.value=errorText(e)}finally{busy.value=false}}
 async function upload(event:Event){const input=event.target as HTMLInputElement,file=input.files?.[0];if(!file)return;busy.value=true;operationError.value='';try{const data=new FormData();data.append('file',file);data.append('taskId',task.value!.id);if(uploadSub.value)data.append('subTaskId',uploadSub.value);await api.upload(data);load(true)}catch(e){operationError.value=errorText(e)}finally{busy.value=false;input.value=''}}
 async function fileAction(file:Row,op:string){operationError.value='';try{if(op==='versions'){versions.value=listItems(await api.get(`/attachments/${file.id}/versions`));versionsOpen.value=true}else if(op==='preview'){await api.preview(`/attachments/${file.id}/preview`)}else await api.download(`/attachments/${file.id}/download`,file.originalName||file.filename||file.name||'attachment')}catch(e){operationError.value=errorText(e)}}
-onMounted(()=>{load();api.get('/organization/users').then(v=>users.value=listItems(v)).catch(()=>{})});usePoll(()=>{if(!dialog.value&&!busy.value&&task.value)load(true)})
+onMounted(()=>{load();api.get('/organization/users').then(v=>users.value=listItems(v)).catch(()=>{})});usePoll(()=>{if(!dialog.value&&!versionsOpen.value&&!busy.value&&task.value)load(true,true)})
 </script>
 <template>
 <div class="backline"><router-link to="/tasks">← 任务中心</router-link><span>任务详情</span></div><PageState :loading="loading" :error="error" @retry="load()">
