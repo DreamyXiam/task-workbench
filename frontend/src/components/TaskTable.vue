@@ -55,12 +55,12 @@ function warnings(task:Row){
  </div>
 </template>
 <style scoped>
-.task-table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.task-table-scroll{max-width:100%;max-height:min(72vh,760px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .task-table-scroll:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .task-table{width:100%;min-width:1120px;border-collapse:collapse;table-layout:fixed;font-size:12px;color:var(--text)}
 .title-col{width:21%}.state-col{width:8%}.dept-col{width:11%}.owner-col{width:11%}.deadline-col{width:15%}.priority-col{width:8%}.progress-col{width:17%}.attention-col{width:9%}
 th,td{text-align:left;vertical-align:top;padding:14px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-th{background:var(--surface-muted);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:var(--surface-muted);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
 tbody tr{cursor:pointer;transition:background-color .15s}tbody tr:hover,tbody tr:focus-within{background:var(--surface-hover)}tbody tr:last-child td{border-bottom:0}
 td small{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}
 .table-task-link{display:block;color:var(--text);font-size:13px;font-weight:650;line-height:1.5}.table-task-link:hover{text-decoration:underline;color:var(--brand)}
@@ -68,6 +68,7 @@ td small{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-hei
 .table-state{display:inline-flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap;font-weight:600}.state-dot{width:6px;height:6px;border-radius:50%;background:currentColor}.table-state.in_progress,.table-state.rework{color:var(--brand)}.table-state.completed,.table-state.accepted{color:var(--success)}.table-state.pending_acceptance,.table-state.pending_receive,.table-state.submitted{color:var(--warning)}
 .table-priority{display:inline-block;padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-muted);color:var(--muted);white-space:nowrap;font-size:11px}.table-priority.priority-high{border-color:color-mix(in srgb,var(--danger) 28%,var(--line));background:color-mix(in srgb,var(--danger) 11%,var(--surface));color:var(--danger)}
 .table-progress{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted);line-height:1.6}
+.table-keywork{color:var(--warning);font-weight:500}
 .table-warning{display:flex;align-items:flex-start;gap:4px;margin-bottom:6px;color:var(--warning);font-size:11px;font-weight:600}.table-warning svg{flex:none;margin-top:2px}.table-warning.warning-high{color:var(--danger)}.no-warning{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){tbody tr{transition:none}}
 </style>

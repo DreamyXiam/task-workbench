@@ -23,8 +23,8 @@ const attention=computed(()=>props.task.attentionFlags?.filter((flag:string)=>fl
  </router-link>
 </template>
 <style scoped>
-.task-card{color:var(--text);text-decoration:none;cursor:pointer;display:flex;flex-direction:column;min-width:0;height:100%;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-card);transition:border-color .15s,box-shadow .15s}
-.task-card:hover,.task-card:focus-within{border-color:var(--brand);box-shadow:0 4px 16px rgb(0 0 0 / 7%)}
+.task-card{color:var(--text);text-decoration:none;cursor:pointer;display:flex;flex-direction:column;min-width:0;height:100%;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-card);transition:border-color .15s,box-shadow .15s,transform .15s ease}
+.task-card:hover,.task-card:focus-within{border-color:var(--brand);box-shadow:0 6px 20px rgb(0 0 0 / 8%);transform:translateY(-2px)}
 .task-card.is-overdue{border-color:color-mix(in srgb,var(--danger) 44%,var(--line));border-top:3px solid var(--danger)}
 .task-card:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .card-top,.card-state,.card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -54,5 +54,5 @@ const attention=computed(()=>props.task.attentionFlags?.filter((flag:string)=>fl
 .card-details{display:flex;align-items:center;gap:4px;flex-shrink:0;color:var(--brand);font-weight:600;white-space:nowrap;transition:color .15s}
 .card-details svg{transition:transform .15s}.task-card:hover .card-details,.task-card:focus-visible .card-details{color:var(--brand-dark);text-decoration:underline}.task-card:hover .card-details svg,.task-card:focus-visible .card-details svg{transform:translate(2px,-2px)}
 @media(max-width:767px){.task-card{padding:18px}}
-@media(prefers-reduced-motion:reduce){.task-card,.card-details,.card-details svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.task-card,.card-details,.card-details svg{transition:none}.task-card:hover,.task-card:focus-within{transform:none}}
 </style>
