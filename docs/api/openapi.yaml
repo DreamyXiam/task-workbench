@@ -13391,11 +13391,21 @@
           },
           "collaboratorDeptIds": {
             "type": "array",
-            "maxItems": 2,
+            "maxItems": 100,
             "uniqueItems": true,
             "items": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          "keyWork": {
+            "type": "boolean",
+            "default": false
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "type": "object"
             }
           }
         },

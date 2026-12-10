@@ -18,7 +18,7 @@ import static cn.workbench.Records.map;
 @org.springframework.test.context.TestExecutionListeners(value={org.springframework.test.context.support.DependencyInjectionTestExecutionListener.class,org.springframework.test.context.transaction.TransactionalTestExecutionListener.class},mergeMode=org.springframework.test.context.TestExecutionListeners.MergeMode.REPLACE_DEFAULTS)
 @ActiveProfiles("test") @Transactional class ReviewRegressionTest {
  @Autowired TaskService tasks; @Autowired Records records; @Autowired Store db; @Autowired Policy policy;
- @Autowired KpiController kpi; @Autowired AttachmentController attachments; @Autowired Writes writes;
+ @Autowired KpiController kpi; @Autowired AttachmentController attachments; @Autowired Writes writes; @Autowired WorkItemService workItems;
  @Autowired Jobs jobs; @Autowired Jsons json; @Autowired PlatformTransactionManager manager; @Autowired JdbcTemplate jdbc;
  final Policy.Actor leader=new Policy.Actor(2,"COMPANY_LEADER",1,null,2), head=new Policy.Actor(3,"DEPT_HEAD",1,3,3), employee=new Policy.Actor(4,"EMPLOYEE",1,3,4), admin=new Policy.Actor(1,"ADMIN",1,null,1);
  long id(Map<String,Object>x){return Jsons.number(x.get("id"));}
@@ -68,4 +68,36 @@ import static cn.workbench.Records.map;
  }
 
  @Test void globalTagsUseNullableRelationalScope(){var tag=records.create("TAG",0,3,null,1L,"ACTIVE",map("name","全局标签","weight",100));assertThat(tag.get("companyId")).isNull();assertThat(records.list("TAG",0,null)).anyMatch(t->id(t)==id(tag));}
+ @Test void employeeCannotUploadTaskLevelBriefingAttachment(){
+  var task=create();tasks.taskAction(leader,id(task),"confirm-assign",Map.of());
+  var host=records.children(id(task),"SUB_TASK").stream().filter(s->Jsons.integer(s.get("deptId"))==3).findFirst().orElseThrow();
+  tasks.subAction(head,id(host),"receive",Map.of());tasks.subAction(head,id(host),"assign",map("userIds",List.of(4),"ownerId",4));
+  var req=request(4,4);req.addHeader("Idempotency-Key",UUID.randomUUID().toString());
+  var file=new org.springframework.mock.web.MockMultipartFile("file","brief.txt","text/plain","hello".getBytes());
+  assertThatThrownBy(()->attachments.upload(file,id(task),null,req)).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(403);
+ }
+ @Test void originCompanyLeaderCannotEnumerateForeignCollaborationMembers(){
+  var task=tasks.create(leader,map("title","Cross company check","content","Synthetic","companyId",1,"hostDeptId",3,"collaboratorDeptIds",List.of(5),"deadline",Instant.now().plusSeconds(3600).toString()));
+  tasks.taskAction(leader,id(task),"confirm-assign",Map.of());
+  var col=records.children(id(task),"COLLABORATION_REQUEST").getFirst();
+  var foreignLeader=new Policy.Actor(6,"COMPANY_LEADER",2,null,6);
+  tasks.collaboration(foreignLeader,id(col),"accept",Map.of());
+  assertThatThrownBy(()->workItems.members(leader,id(task),5)).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(403);
+  assertThat(workItems.members(foreignLeader,id(task),5)).isNotNull();
+ }
+ @Test void extensionlessFilenameIsRejectedAndMimeAliasesAccepted(){
+  assertThatThrownBy(()->AttachmentController.validate("txt","hello".getBytes(),"text/plain")).isInstanceOf(ApiException.class);
+  assertThat(AttachmentController.validate("note.txt","hello".getBytes(),"text/plain; charset=utf-8")).isEqualTo("text/plain");
+ }
+ @Test void cancelTaskCascadesToWorkItemsAndBlocksComment(){
+  var task=create();tasks.taskAction(leader,id(task),"confirm-assign",Map.of());
+  var item=workItems.create(head,id(task),map("deptId",3,"ownerId",4,"title","整理材料","deadline",Instant.now().plusSeconds(1800).toString()));
+  var current=records.get(id(task));
+  tasks.taskAction(leader,id(task),"cancel",map("version",current.get("version"),"reason","取消测试"));
+  assertThat(records.get(id(item)).get("status")).isEqualTo("CANCELLED");
+  assertThatThrownBy(()->tasks.comment(leader,id(task),map("content","已取消任务留言"))).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(409);
+ }
+ @Test void projectionSqlRejectsInvalidColumnNames(){
+  assertThatThrownBy(()->ProjectionSql.insert(map("table","task","values",map("id; DROP TABLE task",1)))).isInstanceOf(IllegalArgumentException.class);
+ }
 }

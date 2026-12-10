@@ -1,6 +1,6 @@
 # Spring MVC application-specific VEX review
 
-Reviewed 2026-11-01 for `cn.workbench:task-workbench:1.5.0-SNAPSHOT` using Spring MVC 6.2.19. This is an application configuration assessment, not a declaration that the library itself is patched. Review again by 2026-12-01 or immediately when dependencies, MVC/view configuration, handlers or deployment extensions change.
+Reviewed 2026-12-05 (initial review 2026-11-01) for `cn.workbench:task-workbench:1.5.0-SNAPSHOT` using Spring MVC 6.2.19. This is an application configuration assessment, not a declaration that the library itself is patched. Review again by 2027-01-05 or immediately when dependencies, MVC/view configuration, handlers or deployment extensions change.
 
 | Advisory | Official exploitation conditions | Current application evidence |
 | --- | --- | --- |
