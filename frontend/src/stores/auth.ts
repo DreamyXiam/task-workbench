@@ -10,6 +10,6 @@ export const useAuth=defineStore('auth',()=>{
  async function refresh(){const result=await api.get<Me>('/auth/me');me.value=result;initialized.value=true;return result}
  async function login(payload:unknown){resetSessionBoundary();await api.post('/auth/login',payload);await refresh()}
  async function logout(){try{await api.post('/auth/logout')}finally{clear()}}
- async function switchContext(scopeId:string){clearDrafts();resetSessionBoundary();me.value=null;await api.post('/auth/context',{scopeId});await refresh()}
+ async function switchContext(scopeId:string){const next=await api.post<Me>('/auth/context',{scopeId});clearDrafts();resetSessionBoundary();me.value=next;initialized.value=true;return next}
  return {me,ready,initialized,clear,refresh,login,logout,switchContext}
 })

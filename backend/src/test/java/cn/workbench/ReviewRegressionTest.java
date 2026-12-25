@@ -100,4 +100,76 @@ import static cn.workbench.Records.map;
  @Test void projectionSqlRejectsInvalidColumnNames(){
   assertThatThrownBy(()->ProjectionSql.insert(map("table","task","values",map("id; DROP TABLE task",1)))).isInstanceOf(IllegalArgumentException.class);
  }
+ @Autowired OrganizationController organizations;
+ @Test void kpiUnlockStripsInputSnapshot(){
+  var template=records.list("KPI_TEMPLATE",null,null).getFirst();
+  var run=kpi.run(admin,map("companyId",1,"period","2020-05","templateId",template.get("id"),"simulation",false));
+  var req=request(1,1);req.getSession().setAttribute("totpAt",System.currentTimeMillis());req.addHeader("Idempotency-Key",UUID.randomUUID().toString());
+  @SuppressWarnings("unchecked") var env=(Map<String,Object>)kpi.unlock(id(run),map("reason","复核测试"),req);
+  @SuppressWarnings("unchecked") var data=(Map<String,Object>)env.get("data");
+  assertThat(data).doesNotContainKey("inputSnapshot");
+ }
+ @Test void multilineCsvFormulaInjectionIsEscaped(){
+  assertThat(Domain.csv("=HYPERLINK(\"http://x\")\n备注")).isEqualTo("\"'=HYPERLINK(\"\"http://x\"\")\n备注\"");
+  assertThat(Domain.csv("\n+SUM(A1:A2)\nline2")).startsWith("\"'\n+SUM");
+ }
+ @Test void remindersDoNotFlagSubmittedSubtaskOrPendingAcceptanceAsOverdue(){
+  var task=create();tasks.taskAction(leader,id(task),"confirm-assign",Map.of());
+  var host=records.children(id(task),"SUB_TASK").stream().filter(s->Jsons.integer(s.get("deptId"))==3).findFirst().orElseThrow();
+  var collab=records.children(id(task),"SUB_TASK").stream().filter(s->Jsons.integer(s.get("deptId"))==4).findFirst().orElseThrow();
+  var otherHead=new Policy.Actor(5,"DEPT_HEAD",1,4,5);
+  tasks.subAction(head,id(host),"receive",Map.of());tasks.subAction(head,id(host),"submit",map("version",records.get(id(host)).get("version"),"summary","按时提交"));
+  tasks.subAction(otherHead,id(collab),"receive",Map.of());tasks.subAction(otherHead,id(collab),"submit",map("version",records.get(id(collab)).get("version"),"summary","按时提交"));
+  tasks.taskAction(head,id(task),"summarize",map("version",records.get(id(task)).get("version")));
+  var h=records.get(id(host));h.put("deadline","2020-01-01T00:00:00Z");records.save(h);
+  var t=records.get(id(task));t.put("deadline","2020-01-01T00:00:00Z");records.save(t);
+  jobs.reminders();
+  assertThat(records.get(id(task)).get("everOverdue")).isEqualTo(false);
+  assertThat(records.get(id(host)).get("everOverdue")).isEqualTo(false);
+ }
+ @Test void adminValidatesCompanyCodeUniquenessWeightRangeAndPagination(){
+  var gReq=request(1,1);gReq.getSession().setAttribute("totpAt",System.currentTimeMillis());
+  var globalScope=map("userId",1,"role","ADMIN","companyId",null,"deptId",null);db.insertScope(globalScope);
+  gReq.getSession().setAttribute("scopeId",globalScope.get("id"));gReq.addHeader("Idempotency-Key",UUID.randomUUID().toString());
+  assertThatThrownBy(()->organizations.create("companies",map("code","demoa","name","重复编码"),gReq)).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(409);
+  var badWeightReq=request(1,1);badWeightReq.getSession().setAttribute("totpAt",System.currentTimeMillis());badWeightReq.addHeader("Idempotency-Key",UUID.randomUUID().toString());
+  assertThatThrownBy(()->organizations.create("tags",map("name","超限权重","deptId",3,"weight",1001),badWeightReq)).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(422);
+  var listReq=request(1,1);
+  @SuppressWarnings("unchecked") var env=(Map<String,Object>)organizations.adminList("tags",listReq,1,10,"财务");
+  @SuppressWarnings("unchecked") var paged=(Map<String,Object>)env.get("data");
+  assertThat(paged).containsKey("items").containsKey("total");
+ }
+ @Test void attachmentDeleteRetryWithSameIdempotencyKeyReplaysSuccess() throws Exception {
+  var task=create();tasks.taskAction(leader,id(task),"confirm-assign",Map.of());
+  var req=request(3,3);req.addHeader("Idempotency-Key",UUID.randomUUID().toString());
+  var file=new org.springframework.mock.web.MockMultipartFile("file","brief.txt","text/plain","hello".getBytes());
+  @SuppressWarnings("unchecked") var uploaded=(Map<String,Object>)((Map<String,Object>)attachments.upload(file,id(task),null,req)).get("data");
+  long fileId=id(uploaded);
+  var delReq1=request(3,3);String key=UUID.randomUUID().toString();delReq1.setMethod("DELETE");delReq1.setRequestURI("/api/v1/attachments/"+fileId);delReq1.addHeader("Idempotency-Key",key);
+  var delReq2=request(3,3);delReq2.setMethod("DELETE");delReq2.setRequestURI("/api/v1/attachments/"+fileId);delReq2.addHeader("Idempotency-Key",key);
+  attachments.delete(fileId,delReq1);
+  @SuppressWarnings("unchecked") var replay=(Map<String,Object>)attachments.delete(fileId,delReq2);
+  assertThat(replay.get("code")).isEqualTo("OK");
+ }
+ @Test void commentRejectsCrossCompanyMentionAndIncludesAuthorName(){
+  var task=create();
+  assertThatThrownBy(()->tasks.comment(leader,id(task),map("content","跨司提及","mentions",List.of(6)))).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(422);
+  tasks.comment(leader,id(task),map("content","正常意见","mentions",List.of(3)));
+  @SuppressWarnings("unchecked") var comments=(List<Map<String,Object>>)tasks.detail(leader,id(task)).get("comments");
+  assertThat(comments).singleElement().satisfies(c->assertThat(c.get("authorName")).isNotNull());
+ }
+ @Test void acceptedCollaborationExposesViewTaskAndExtendRejectsPendingReceive(){
+  var task=tasks.create(leader,map("title","Collab view check","content","Synthetic","companyId",1,"hostDeptId",3,"collaboratorDeptIds",List.of(5),"deadline",Instant.now().plusSeconds(3600).toString()));
+  tasks.taskAction(leader,id(task),"confirm-assign",Map.of());
+  var col=records.children(id(task),"COLLABORATION_REQUEST").getFirst();
+  var foreignLeader=new Policy.Actor(6,"COMPANY_LEADER",2,null,6);
+  tasks.collaboration(foreignLeader,id(col),"accept",Map.of());
+  assertThat(tasks.collaborations(foreignLeader)).anyMatch(c->((List<?>)c.get("allowedActions")).contains("view-task"));
+  var host=records.children(id(task),"SUB_TASK").stream().filter(s->Jsons.integer(s.get("deptId"))==3).findFirst().orElseThrow();
+  assertThatThrownBy(()->tasks.subAction(head,id(host),"extend",map("deadline",Instant.now().plusSeconds(7200).toString(),"reason","未接收延期"))).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(409);
+ }
+ @Test void nullAndFractionalJsonNumbersFailValidationInsteadOf500(){
+  assertThatThrownBy(()->Jsons.integer(null)).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(422);
+  assertThatThrownBy(()->Jsons.integer("1.5")).isInstanceOf(ApiException.class).extracting(e->((ApiException)e).status).isEqualTo(422);
+ }
 }

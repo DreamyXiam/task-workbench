@@ -10,7 +10,7 @@ import PageState from '../components/PageState.vue'
 import TaskCard from '../components/TaskCard.vue'
 import TaskTable from '../components/TaskTable.vue'
 import TaskGantt from '../components/TaskGantt.vue'
-const savedView=typeof sessionStorage!=='undefined'?sessionStorage.getItem('task-center-view'):null
+const savedView=(()=>{try{return typeof sessionStorage!=='undefined'?sessionStorage.getItem('task-center-view'):null}catch{return null}})()
 const view=ref<'cards'|'table'|'gantt'>(savedView==='table'||savedView==='gantt'?savedView:'cards')
 watch(view,v=>{try{sessionStorage.setItem('task-center-view',v)}catch{ /* ignore storage quota */ }})
 const route=useRoute(),auth=useAuth(),items=ref<Row[]>([]),total=ref(0),page=ref(1),pageSize=ref(20),keyword=ref(''),status=ref(String(route.query.status||'')),late=ref(route.query.overdue==='true'),priority=ref(''),keyWork=ref(false),filterOpen=ref(false),{loading,error,run}=useLoad()

@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
-import { allowed, validateAssignment, kpiDisplayScore, canReadKpiScores, reworkDepartmentOptions, overdue } from '../src/domain'
+import { allowed, validateAssignment, kpiDisplayScore, canReadKpiScores, reworkDepartmentOptions, overdue, statuses, date } from '../src/domain'
 import { ApiError, api, transport, resetSessionBoundary, sessionEpoch, onSessionExpired } from '../src/api'
 import { lastDataUpdatedAt,markDataUpdated } from '../src/data-refresh'
 import { createPinia, setActivePinia } from 'pinia'
@@ -70,4 +70,25 @@ describe('real KPI and cross-company action contracts',()=>{
  it('displays the server final score, including zero and N/A',()=>{expect(kpiDisplayScore({rawScore:85.83,adjustedScore:90,finalScore:90})).toBe(90);expect(kpiDisplayScore({rawScore:0,finalScore:0})).toBe(0);expect(kpiDisplayScore({rawScore:null})).toBeNull()})
  it('keeps admin calculation independent of forbidden business score reads',()=>{expect(canReadKpiScores('ADMIN')).toBe(false);expect(canReadKpiScores('DEPT_HEAD')).toBe(true);expect(canReadKpiScores('EMPLOYEE')).toBe(false)})
  it('offers the accepted foreign collaborator for targeted rework',()=>{expect(reworkDepartmentOptions({subTasks:[{deptId:3,deptName:'主办'},{deptId:5,deptName:'跨公司协办'},{deptId:5}]}).map(d=>d.id)).toEqual([3,5])})
+ it('maps PUBLISHED status and safely handles invalid dates',()=>{expect(statuses.PUBLISHED).toBe('已发布');expect(date('not-a-date')).toBe('—');expect(date(null)).toBe('—')})
+ it('retries once with a fresh token on CSRF_INVALID without reusing the stale header',async()=>{
+  let csrfCalls=0
+  const postTokens:string[]=[]
+  transport.defaults.adapter=async config=>{
+   if(config.url==='/auth/csrf'){
+    csrfCalls++
+    return {...envelope({token:`token-${csrfCalls}`,headerName:'X-CSRF-TOKEN'}),config}
+   }
+   const sent=config.headers?.get?.('X-CSRF-TOKEN')??(config.headers as any)?.['X-CSRF-TOKEN']
+   postTokens.push(String(sent))
+   if(postTokens.length===1){
+    return {...envelope(null),config,status:403,data:{code:'CSRF_INVALID',message:'安全令牌已失效'}}
+   }
+   return {...envelope({ok:true}),config}
+  }
+  const res=await api.post('/tasks',{title:'retry'})
+  expect(res).toEqual({ok:true})
+  expect(csrfCalls).toBe(2)
+  expect(postTokens).toEqual(['token-1','token-2'])
+ })
 })

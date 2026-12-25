@@ -23,7 +23,7 @@ onMounted(()=>load());usePoll(()=>{if(!loading.value)load(true)})
 <template>
 <section class="page-heading"><div><p class="eyebrow">WORKSPACE OVERVIEW</p><h1>{{ leader?'领导工作概览':auth.me?.role==='DEPT_HEAD'?'部门工作台':auth.me?.role==='EMPLOYEE'?'我的工作台':'管理工作台' }}</h1><p class="muted">{{ auth.me?.name }}，您好。{{ roles[auth.me?.role||''] }} · 当前组织范围内的任务与协同。</p></div><router-link v-if="canCreate" to="/tasks/new"><el-button type="primary" size="large">＋ 布置任务</el-button></router-link><el-button v-else-if="canView" @click="load()">刷新概览</el-button></section>
 <el-alert v-if="!canView" title="当前角色未开启任务查看权限" type="info" :closable="false"/><PageState v-else :loading="loading" :error="error" @retry="load()">
-<div class="metric-grid"><router-link v-for="(c,i) in cards" :key="c[0]" :to="'/tasks'+(i===2?'?status=PENDING_ACCEPTANCE':i===3?'?overdue=true':'')" class="metric-card" :class="{'metric-warning':i===3}"><div class="metric-label">{{ c[1] }}<component :is="cardIcons[i]" :size="16" aria-hidden="true"/></div><strong>{{ overview[c[0]]??'—' }}</strong><small>{{ c[2] }}</small></router-link></div>
+<div class="metric-grid"><router-link v-for="(c,i) in cards" :key="c[0]" :to="'/tasks'+(i===1?'?status=IN_PROGRESS':i===2?'?status=PENDING_ACCEPTANCE':i===3?'?overdue=true':'')" class="metric-card" :class="{'metric-warning':i===3}"><div class="metric-label">{{ c[1] }}<component :is="cardIcons[i]" :size="16" aria-hidden="true"/></div><strong>{{ overview[c[0]]??'—' }}</strong><small>{{ c[2] }}</small></router-link></div>
 <div class="dashboard-grid">
   <section class="panel">
     <div class="panel-heading"><div><h2>任务进展与重点关注</h2><p class="muted">优先展示需协调、临近截止和长期未更新的任务</p></div><router-link to="/tasks" class="text-link">查看全部 →</router-link></div>

@@ -10,6 +10,7 @@ import java.util.*;
 import static cn.workbench.Records.map;
 import static org.assertj.core.api.Assertions.*;
 @SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:calendar;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1","task.bootstrap-password=TestOnly-Synthetic12345","task.totp-key=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="})
+@org.springframework.test.context.TestPropertySource(properties="task.simulation-rate-limit-ms=0")
 @org.springframework.test.context.TestExecutionListeners(value={org.springframework.test.context.support.DependencyInjectionTestExecutionListener.class,org.springframework.test.context.transaction.TransactionalTestExecutionListener.class},mergeMode=org.springframework.test.context.TestExecutionListeners.MergeMode.REPLACE_DEFAULTS)
 @ActiveProfiles("test") @Transactional class CalendarSimulationTest {
  @Autowired JdbcTemplate jdbc;@Autowired CalendarSimulationController controller;@Autowired TaskService tasks;@Autowired Records records;@Autowired Jsons json;@Autowired KpiController kpi;
