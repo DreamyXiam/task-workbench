@@ -26,7 +26,9 @@ public final class WecomDelivery {
  WecomDelivery(Store db,Records records,TransactionTemplate tx,Sender sender,Function<String,String> secrets,Clock clock){
   this.db=db;this.records=records;this.tx=tx;this.sender=sender;this.secrets=secrets;this.clock=clock;
  }
- private LocalDateTime now(){return LocalDateTime.ofInstant(clock.instant(),ZoneId.systemDefault()).truncatedTo(java.time.temporal.ChronoUnit.MILLIS);}
+ private Instant nowInstant(){return clock.instant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS);}
+ private java.sql.Timestamp ts(Instant instant){return java.sql.Timestamp.from(instant);}
+ private java.sql.Timestamp now(){return ts(nowInstant());}
 
  public void run(){
   // Never expose an uncommitted business transaction to an external boundary.
@@ -51,7 +53,7 @@ public final class WecomDelivery {
     if(failure instanceof InterruptedException)Thread.currentThread().interrupt();
     String code=failure instanceof DeliveryFailure known?known.code:"DELIVERY_FAILURE";
     tx.execute(status->{
-     db.failDelivery(id,String.valueOf(row.get("claimToken")),Jsons.integer(row.get("attempts"))>=MAX_ATTEMPTS?"DEAD":"PENDING",now().plusSeconds(Math.min(3600,1L<<Math.min(12,Jsons.integer(row.get("attempts"))))),code);
+     db.failDelivery(id,String.valueOf(row.get("claimToken")),Jsons.integer(row.get("attempts"))>=MAX_ATTEMPTS?"DEAD":"PENDING",ts(nowInstant().plusSeconds(Math.min(3600,1L<<Math.min(12,Jsons.integer(row.get("attempts")))))),code);
      db.aggregateDelivery(Jsons.number(row.get("outboxId")));return null;
     });
    }
@@ -66,7 +68,7 @@ public final class WecomDelivery {
     db.aggregateDelivery(Jsons.number(row.get("outboxId")));return null;
    }
    String token=UUID.randomUUID().toString();
-   db.claimDelivery(id,now().plusSeconds(60),token);
+   db.claimDelivery(id,ts(nowInstant().plusSeconds(60)),token);
    row.put("claimToken",token);row.put("attempts",Jsons.integer(row.get("attempts"))+1);
    return row;
   });
@@ -100,8 +102,7 @@ public final class WecomDelivery {
   db.aggregateDelivery(Jsons.number(row.get("outboxId")));
  }
  private static boolean active(Map<String,Object> channel){return Boolean.TRUE.equals(channel.get("enabled"))&&"ACTIVE".equals(channel.get("status"))&&"WECOM".equals(channel.get("type"));}
- private boolean due(Map<String,Object> row){return "PENDING".equals(row.get("status"))&&!time(row.get("nextAttempt")).isAfter(now())||"IN_FLIGHT".equals(row.get("status"))&&!time(row.get("leaseUntil")).isAfter(now());}
- private static LocalDateTime time(Object value){return value instanceof java.sql.Timestamp t?t.toLocalDateTime():(LocalDateTime)value;}
+ private boolean due(Map<String,Object> row){Instant current=nowInstant();return "PENDING".equals(row.get("status"))&&!Records.instant(row.get("nextAttempt")).isAfter(current)||"IN_FLIGHT".equals(row.get("status"))&&!Records.instant(row.get("leaseUntil")).isAfter(current);}
  static final class DeliveryFailure extends Exception {
   final String code;DeliveryFailure(String code){super(code);this.code=code;}
  }
