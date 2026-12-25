@@ -10,6 +10,7 @@ import static cn.workbench.Records.map;
  public DashboardSummary(Records records,Policy policy,WorkItemService workItems){this.records=records;this.policy=policy;this.workItems=workItems;}
  static boolean active(Map<String,Object> task){return !Set.of("COMPLETED","CANCELLED").contains(task.get("status"));}
  Map<String,Object> summarize(Policy.Actor actor,Map<String,Object> task,Instant now){policy.task(actor,TaskService.number(task,"id"));return enrich(actor,task,signals(actor,task,now));}
+ Map<String,Object> summarizeVerified(Policy.Actor actor,Map<String,Object> task,Instant now){return enrich(actor,task,signals(actor,task,now));}
  @SuppressWarnings("unchecked") Map<String,Object> signals(Policy.Actor actor,Map<String,Object> task,Instant now){
   long id=TaskService.number(task,"id");int company=TaskService.integer(task,"companyId"),host=TaskService.integer(task,"hostDeptId");
   boolean home=actor.globalAdmin()||actor.leader()&&Domain.companyAllowed(actor.role(),actor.company(),company)||actor.departmentHead()&&Objects.equals(actor.company(),company)&&Objects.equals(actor.dept(),host);

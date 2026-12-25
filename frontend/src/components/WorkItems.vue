@@ -7,12 +7,15 @@ import {workItemStatus,workItemWirePercent} from '../work-item-status'
 import type {WorkItemStatus} from '../work-item-status'
 import type { Row } from '../domain'
 const auth=useAuth()
-const props=defineProps<{task:Row}>(),emit=defineEmits<{changed:[]}>()
+const props=defineProps<{task:Row}>(),emit=defineEmits<{changed:[];editing:[active:boolean]}>()
 const dialog=ref(false),busy=ref(false),error=ref(''),members=ref<Row[]>([]),states=reactive<Record<string,WorkItemStatus>>({})
 const form=ref<Row>({title:'',deptId:null,ownerId:null,deadline:''})
-watch(()=>form.value.deptId,async dept=>{form.value.ownerId=null;members.value=[];if(dept==null)return;try{members.value=listItems(await api.get(`/tasks/${props.task.id}/work-item-members`,{deptId:dept}))}catch(e){error.value=errorText(e)}})
-function open(){error.value='';form.value={title:'',deptId:props.task.workItemDepartments?.[0]?.id??null,ownerId:null,deadline:''};dialog.value=true}
-async function create(){if(busy.value)return;error.value='';if(!form.value.title.trim()||form.value.deptId==null||form.value.ownerId==null||!form.value.deadline){error.value='请填写名称、部门、负责人和截止时间';return}busy.value=true;try{await api.post(`/tasks/${props.task.id}/work-items`,form.value);dialog.value=false;emit('changed')}catch(e){error.value=errorText(e)}finally{busy.value=false}}
+let memberSeq=0
+async function loadMembers(dept:unknown){const seq=++memberSeq;form.value.ownerId=null;members.value=[];if(dept==null)return;try{const list=listItems(await api.get(`/tasks/${props.task.id}/work-item-members`,{deptId:dept}));if(seq===memberSeq)members.value=list}catch(e){if(seq===memberSeq)error.value=errorText(e)}}
+watch(dialog,v=>emit('editing',v))
+watch(()=>form.value.deptId,dept=>{void loadMembers(dept)})
+function open(){error.value='';const defaultDept=props.task.workItemDepartments?.[0]?.id??null;const sameDept=form.value.deptId===defaultDept;form.value={title:'',deptId:defaultDept,ownerId:null,deadline:''};dialog.value=true;if(sameDept&&defaultDept!=null)void loadMembers(defaultDept)}
+async function create(){if(busy.value)return;error.value='';if(!form.value.title.trim()||form.value.deptId==null||form.value.ownerId==null||!form.value.deadline){error.value='请填写名称、部门、负责人和截止时间';return}if(new Date(form.value.deadline).getTime()<=Date.now()){error.value='截止时间必须晚于当前时间';return}busy.value=true;try{await api.post(`/tasks/${props.task.id}/work-items`,form.value);dialog.value=false;emit('changed')}catch(e){error.value=errorText(e)}finally{busy.value=false}}
 async function update(item:Row){if(busy.value)return;busy.value=true;error.value='';try{await api.post(`/work-items/${item.id}`,{version:item.version,percent:workItemWirePercent(item,states[String(item.id)]??workItemStatus(item))});delete states[String(item.id)];emit('changed')}catch(e){error.value=errorText(e)}finally{busy.value=false}}
 </script>
 <template>

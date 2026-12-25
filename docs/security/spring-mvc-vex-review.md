@@ -1,6 +1,12 @@
-# Spring MVC application-specific VEX review
+# Spring MVC application-specific VEX review (RETIRED)
 
-Reviewed 2026-11-01 for `cn.workbench:task-workbench:1.5.0-SNAPSHOT` using Spring MVC 6.2.19. This is an application configuration assessment, not a declaration that the library itself is patched. Review again by 2026-12-01 or immediately when dependencies, MVC/view configuration, handlers or deployment extensions change.
+> **2026-12-25 Status: RETIRED (zero VEX).** The backend was upgraded to **Spring Boot 4.1.4**, **Spring Framework 7.0.12**, **Tomcat 11.0.30**, **Jackson 3.1.9**, **Spring Security 7.1.4**, **Flyway 12.4.0**, **MyBatis Starter 4.1.0**, and **H2 2.4.240**. This permanently resolved `CVE-2026-47884`, `CVE-2026-47890`, `CVE-2026-59282`, `CVE-2026-47889`, `CVE-2026-59313`, `CVE-2026-118028`, and `CVE-2026-59414`. `docs/security/spring-mvc.openvex.json` has been removed, and both `.github/workflows/verify.yml` and `scripts/check-scan-coverage.py` now fail closed on **any** `HIGH`/`CRITICAL` finding with zero VEX exemptions. `SpringMvcExposureTest` is retained as defense-in-depth asserting REST-only handlers without XSLT views or SSE fragments on Spring Framework `7.0.12`.
+
+The historical assessment below is preserved for audit traceability only.
+
+---
+
+Reviewed 2026-12-25 (initial review 2026-11-01) for `cn.workbench:task-workbench:1.5.0-SNAPSHOT` using Spring MVC 6.2.19. This is an application configuration assessment, not a declaration that the library itself is patched. Review again by 2027-01-25 or immediately when dependencies, MVC/view configuration, handlers or deployment extensions change.
 
 | Advisory | Official exploitation conditions | Current application evidence |
 | --- | --- | --- |

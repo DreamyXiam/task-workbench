@@ -4,6 +4,8 @@ Updated2026-10-25 (Asia/Shanghai). Decision: select Boot3.5.16 + MyBatis Starter
 
 2026-11-01 security patch update: retain the above framework baseline, align Jackson through BOM2.21.7 and all embedded Tomcat artifacts to10.1.61. Backend verification now covers102 tests, including the application-specific Spring MVC exposure guard. See [current dependency review](../release/licenses/REVIEW.md) and [Spring VEX assessment](../security/spring-mvc-vex-review.md). This does not close production acceptance gates.
 
+2026-12-25 major upgrade addendum: upgraded backend on branch `codex/upgrade-spring-boot-4` to **Spring Boot 4.1.4** + **MyBatis Starter 4.1.0** (`Spring Framework 7.0.12`, `Tomcat 11.0.30`, `Jackson 3.1.9`, `Spring Security 7.1.4`, `Flyway 12.4.0`, `H2 2.4.240`). Migrated `Jsons` and tests from Jackson 2 (`com.fasterxml.jackson.*`) to Jackson 3 (`tools.jackson.*`), adopted modular Boot 4 starters (`spring-boot-starter-webmvc`, `spring-boot-starter-flyway`, `spring-boot-starter-webmvc-test`, `spring-boot-starter-security-test`), updated Boot 4 auto-configuration/endpoint/test package names, passed all 159 backend tests, and retired `docs/security/spring-mvc.openvex.json` so Trivy SBOM and JAR gates run fail-closed with zero VEX.
+
 | Component | Tested local version | Evidence and limit |
 |---|---|---|
 | Java | Amazon Corretto21.0.13+10-LTS | Actual compiler/tests/package. Local official archive ZIP CRC checked; vendor detached signature was not independently verified. |

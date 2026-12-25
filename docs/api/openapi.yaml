@@ -8334,7 +8334,9 @@
             "name": "read",
             "in": "query",
             "required": false,
-            "schema": { "type": "boolean" },
+            "schema": {
+              "type": "boolean"
+            },
             "description": "Filter authorized notifications by read state before pagination."
           }
         ]
@@ -9389,10 +9391,38 @@
               "default": 20
             }
           },
-          { "name": "status", "in": "query", "required": false, "schema": { "type": "string" } },
-          { "name": "keyword", "in": "query", "required": false, "schema": { "type": "string" } },
-          { "name": "priority", "in": "query", "required": false, "schema": { "type": "string" } },
-          { "name": "overdue", "in": "query", "required": false, "schema": { "type": "boolean" } }
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "overdue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
         ]
       }
     },
@@ -10599,8 +10629,22 @@
               "type": "string"
             }
           },
-          { "name": "priority", "in": "query", "required": false, "schema": { "type": "string" } },
-          { "name": "overdue", "in": "query", "required": false, "schema": { "type": "boolean" } }
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "overdue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
         ]
       },
       "post": {
@@ -13271,6 +13315,733 @@
           }
         }
       }
+    },
+    "/api/v1/collections": {
+      "get": {
+        "tags": [
+          "FormCollection"
+        ],
+        "summary": "查询部门填表列表",
+        "responses": {
+          "200": {
+            "description": "部门填表列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FormCollection"
+        ],
+        "summary": "创建部门填表任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{id}": {
+      "get": {
+        "tags": [
+          "FormCollection"
+        ],
+        "summary": "获取部门填表详情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "记录ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "填表详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{id}/draft": {
+      "post": {
+        "tags": [
+          "FormCollection"
+        ],
+        "summary": "保存本部门填表草稿",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "记录ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "保存成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{id}/submit": {
+      "post": {
+        "tags": [
+          "FormCollection"
+        ],
+        "summary": "提交本部门填表（终态锁定）",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "记录ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{id}/export": {
+      "get": {
+        "tags": [
+          "FormCollection"
+        ],
+        "summary": "导出已提交汇总 Excel（需近期 TOTP 验证）",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "记录ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "XLSX 文件流",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或需二次验证"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/work-item-members": {
+      "get": {
+        "tags": [
+          "WorkItem"
+        ],
+        "summary": "获取子任务可分派部门成员",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "任务ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "deptId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成员列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/work-items": {
+      "post": {
+        "tags": [
+          "WorkItem"
+        ],
+        "summary": "创建独立子任务",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "任务ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/work-items/{id}": {
+      "post": {
+        "tags": [
+          "WorkItem"
+        ],
+        "summary": "更新独立子任务状态或信息",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "子任务ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/key-work/configure": {
+      "post": {
+        "tags": [
+          "KeyWork"
+        ],
+        "summary": "配置任务填报字段与重点工作标记",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "任务ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "配置成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/key-work/fill": {
+      "post": {
+        "tags": [
+          "KeyWork"
+        ],
+        "summary": "填报重点工作/自定义字段内容",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "任务ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "填报成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/key-work/feedback": {
+      "post": {
+        "tags": [
+          "KeyWork"
+        ],
+        "summary": "更新领导协调状态与反馈",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "任务ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/role-permissions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "获取各角色功能权限矩阵",
+        "responses": {
+          "200": {
+            "description": "权限配置列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/role-permissions/{role}": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "保存指定角色禁用权限集合（全局管理员）",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "保存成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/audit/export": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "导出筛选后的操作日志（xlsx/csv，需近期 TOTP 验证）",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xlsx",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "导出文件流"
+          },
+          "403": {
+            "description": "无权限或需二次验证"
+          }
+        }
+      }
+    },
+    "/api/v1/attachments/{id}": {
+      "delete": {
+        "tags": [
+          "Attachment"
+        ],
+        "summary": "受控删除未终态任务附件",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "附件ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "将当前用户所有可见未读通知标为已读",
+        "responses": {
+          "200": {
+            "description": "更新条数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "422": {
+            "description": "参数错误"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13391,11 +14162,21 @@
           },
           "collaboratorDeptIds": {
             "type": "array",
-            "maxItems": 2,
+            "maxItems": 100,
             "uniqueItems": true,
             "items": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          "keyWork": {
+            "type": "boolean",
+            "default": false
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "type": "object"
             }
           }
         },
