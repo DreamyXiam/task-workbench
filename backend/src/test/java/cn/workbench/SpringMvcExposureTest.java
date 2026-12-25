@@ -41,7 +41,7 @@ class SpringMvcExposureTest {
     @Test void applicationHandlersRemainRestOnlyWithoutXsltViewsOrSseFragments() throws Exception {
         assertThat(org.springframework.core.SpringVersion.getVersion()).isEqualTo("6.2.19");
         assertThat(java.time.LocalDate.now(java.time.ZoneOffset.UTC))
-            .as("VEX must be reviewed by 2027-01-05").isBefore(java.time.LocalDate.of(2027, 1, 6));
+            .as("VEX must be reviewed by 2027-01-25").isBefore(java.time.LocalDate.of(2027, 1, 26));
         assertThat(context.getBeansOfType(XsltView.class)).isEmpty();
         assertThat(context.getBeansOfType(XsltViewResolver.class)).isEmpty();
         var handlers = mappings.getHandlerMethods().entrySet().stream()

@@ -60,6 +60,7 @@ import org.apache.ibatis.annotations.*;import java.util.*;
  @Update("UPDATE notification_outbox SET status='SENT',last_error=NULL WHERE id=#{id}") int sent(long id);
  @Update("UPDATE notification_outbox SET attempts=attempts+1,next_attempt=#{next},last_error='DELIVERY_FAILURE',status=CASE WHEN attempts>=9 THEN 'DEAD' ELSE 'PENDING' END WHERE id=#{id}") int retry(@Param("id")long id,@Param("next")java.time.LocalDateTime next);
  @Select("SELECT * FROM notification WHERE user_id=#{uid} AND archived=FALSE ORDER BY id DESC") List<Map<String,Object>> notifications(long uid);
+ @Select("<script>SELECT * FROM notification WHERE user_id=#{uid} AND archived=FALSE<if test='read != null'> AND is_read=#{read}</if> ORDER BY id DESC</script>") List<Map<String,Object>> notificationsByRead(@Param("uid")long uid,@Param("read")Boolean read);
  @Update("UPDATE notification SET is_read=TRUE WHERE id=#{id} AND user_id=#{uid}") int readNotification(@Param("id")long id,@Param("uid")long uid);
  @Update("UPDATE notification SET archived=TRUE WHERE id=#{id} AND user_id=#{uid} AND is_read=TRUE AND archived=FALSE") int archiveNotification(@Param("id")long id,@Param("uid")long uid);
  @Insert("INSERT INTO kpi_run_key(company_id,period,template_id,run_id) VALUES(#{company},#{period},#{template},#{run})") int runKey(Map<String,Object> row);

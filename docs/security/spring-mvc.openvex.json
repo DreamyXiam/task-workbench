@@ -2,7 +2,7 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/DreamyXiam/task-workbench/blob/v1.5-build/docs/security/spring-mvc.openvex.json",
   "author": "Task Workbench maintainers",
-  "timestamp": "2026-12-05T07:00:00Z",
+  "timestamp": "2026-12-25T10:35:00Z",
   "version": 1,
   "statements": [
     {
