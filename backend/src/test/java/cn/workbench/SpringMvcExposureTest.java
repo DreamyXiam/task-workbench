@@ -20,7 +20,7 @@ import org.springframework.web.servlet.view.xslt.XsltView;
 import org.springframework.web.servlet.view.xslt.XsltViewResolver;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Guards the application configuration assumptions behind the scoped Spring MVC VEX. */
+/** Guards the REST-only Spring MVC posture on Spring Framework 7 (no XSLT views or SSE fragments). */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:exposure;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1")
 @ActiveProfiles("test")
 @TestExecutionListeners(value = {
@@ -39,9 +39,7 @@ class SpringMvcExposureTest {
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
 
     @Test void applicationHandlersRemainRestOnlyWithoutXsltViewsOrSseFragments() throws Exception {
-        assertThat(org.springframework.core.SpringVersion.getVersion()).isEqualTo("6.2.19");
-        assertThat(java.time.LocalDate.now(java.time.ZoneOffset.UTC))
-            .as("VEX must be reviewed by 2027-01-25").isBefore(java.time.LocalDate.of(2027, 1, 26));
+        assertThat(org.springframework.core.SpringVersion.getVersion()).isEqualTo("7.0.12");
         assertThat(context.getBeansOfType(XsltView.class)).isEmpty();
         assertThat(context.getBeansOfType(XsltViewResolver.class)).isEmpty();
         var handlers = mappings.getHandlerMethods().entrySet().stream()

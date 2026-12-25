@@ -115,7 +115,7 @@ class MatchingEngineTest {
 
     @org.junit.jupiter.api.Nested
     @org.springframework.boot.test.context.SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:matching;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1","task.bootstrap-password=TestOnly-Synthetic12345","task.totp-key=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="})
-    @org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+    @org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
     @org.springframework.test.context.ActiveProfiles("test")
     @org.springframework.test.context.TestExecutionListeners(value={org.springframework.test.context.support.DependencyInjectionTestExecutionListener.class,org.springframework.test.context.transaction.TransactionalTestExecutionListener.class},mergeMode=org.springframework.test.context.TestExecutionListeners.MergeMode.REPLACE_DEFAULTS)
     class FeedbackApi {
@@ -153,10 +153,10 @@ class MatchingEngineTest {
             var session=httpSession("demo.leader");
             var response=http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/organization/collaboration-departments").session(session))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk()).andReturn();
-            var json=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getResponse().getContentAsString()).get("data");
+            var json=tools.jackson.databind.json.JsonMapper.builder().build().readTree(response.getResponse().getContentAsString()).get("data");
             assertThat(json.size()).isEqualTo(3);
-            for(var department:json){List<String> fields=new ArrayList<>();department.fieldNames().forEachRemaining(fields::add);assertThat(fields).containsExactlyInAnyOrder("id","name","companyId","companyName");}
-            assertThat(json.findValuesAsText("companyId")).contains("2");
+            for(var department:json){List<String> fields=new ArrayList<>(department.propertyNames());assertThat(fields).containsExactlyInAnyOrder("id","name","companyId","companyName");}
+            assertThat(json.findValuesAsString("companyId")).contains("2");
             var disabled=records.get(2);disabled.put("enabled",false);records.save(disabled);
             http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/organization/collaboration-departments").session(session))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.data.length()").value(2));
