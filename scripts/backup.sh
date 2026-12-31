@@ -31,7 +31,7 @@ trap cleanup EXIT
 systemctl is-active --quiet task-workbench.service || { echo 'App must initially be active' >&2; exit 1; }
 restart_required=true
 systemctl stop task-workbench.service
-! systemctl is-active --quiet task-workbench.service
+if systemctl is-active --quiet task-workbench.service; then echo 'App failed to stop before backup' >&2; exit 1; fi
 # All application writers/scheduled jobs are stopped. No migration or external writer is allowed.
 # Application attachments are immutable objects; replacement writes must use new versions.
 printf 'batch=%s\ncreated_utc=%s\nconsistency=all-writers-stopped\n' "$batch" "$(date -u +%FT%TZ)" > "$work/manifest.txt"
