@@ -1,8 +1,8 @@
 # V1.5 acceptance matrix
 
-Status date:2026-10-25. **No row is release-accepted.** Pending means the requirement has not yet been demonstrated end to end on the approved V1.5 stack; code may exist. A local offline test/build may provide partial evidence without closing the row. Use [requirements](../requirements/v15-tasks.md) as the full acceptance definition; this ledger does not replace it. Every applicable P0 must pass; each incomplete P1 needs explicit business disposition.
+Status date: 2026-12-31. **No row is release-accepted.** Pending means the requirement has not yet been demonstrated end to end on the approved V1.5 stack; code may exist. A local offline test/build may provide partial evidence without closing the row. Use [requirements](../requirements/v15-tasks.md) as the full acceptance definition; this ledger does not replace it. Every applicable P0 must pass; each incomplete P1 needs explicit business disposition.
 
-States: Pending / Partial evidence / Blocked / Verified (named environment and report) / Accepted (release sign-off). A summary saying tests passed cannot verify untested scenarios. Reports must include command, exit code, runtime/dependencies, test count/result, data profile and remaining gaps. CDEX-002 selects a locally tested3.5 baseline with remaining release gates; CDEX-038/040/041/042 cannot close on static templates.
+States: Pending / Partial evidence / Blocked / Verified (named environment and report) / Accepted (release sign-off). A summary saying tests passed cannot verify untested scenarios. Reports must include command, exit code, runtime/dependencies, test count/result, data profile and remaining gaps. CDEX-002 tracks the upgraded Spring Boot 4.1.4 baseline with remaining release gates; CDEX-038/040/041/042 cannot close on static templates.
 
 | Task | Priority | Requirement | Owner | Release status | Evidence to review |
 |---|---|---|---|---|---|

@@ -19,7 +19,7 @@ Updated 2026-11-01. Scope: publication of this source repository as a developmen
 
 ## Final cloud evidence
 
-The required workflow checks clean builds, online npm audit, all-history Gitleaks, Semgrep OWASP rules, source/config scanning including development dependencies, resolved backend SBOM including test dependencies, and the actual executable JAR. Findings at HIGH/CRITICAL fail except the two exact application-specific not-affected VEX statements. Unfiltered backend advisory evidence is retained alongside the gated report.
+The required workflow checks clean builds, online npm audit, all-history Gitleaks, Semgrep OWASP rules, source/config scanning including development dependencies, resolved backend SBOM including test dependencies, and the actual executable JAR. Since the 2026-12-25 Spring Boot 4.1.4 upgrade, all former VEX exemptions have been removed and all HIGH/CRITICAL findings fail closed.
 
 The official npm registry reported 13 moderate development-only findings through minimatch (GHSA-g3hv-75wg-m249), zero high/critical, and zero production dependency findings. This is not a zero-vulnerability claim. npm's suggested fixes downgrade incompatible tool versions; no blind audit fix or severity suppression was applied. Existing job timeouts limit untrusted development input processing. Reassess on dependency/advisory updates.
 

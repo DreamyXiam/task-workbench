@@ -38,7 +38,7 @@ public class MatchingController {
             if(!Objects.equals(Jsons.integer(locked.get("companyId")),Jsons.integer(matched.get("companyId"))))throw ApiException.denied();
             String expected=MatchingEngine.inputHash(Jsons.integer(locked.get("companyId")),String.valueOf(locked.get("title")),String.valueOf(locked.get("content")));
             if(!expected.equals(matched.get("inputHash")))throw new ApiException(409,"MATCHING_INPUT_CHANGED","The suggestion does not match this task input; request a new suggestion.");
-            var existing=records.children(taskId,"MATCHING_FEEDBACK").stream()
+            var existing=records.lockChildren(taskId,"MATCHING_FEEDBACK").stream()
                     .filter(item->Jsons.number(item.get("matchingResultId"))==resultId).findFirst();
             if(existing.isPresent())return existing.get();
             int actualHost=Jsons.integer(locked.get("hostDeptId"));

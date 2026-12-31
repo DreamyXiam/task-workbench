@@ -34,29 +34,33 @@ public final class WecomDelivery {
   // Never expose an uncommitted business transaction to an external boundary.
   if(TransactionSynchronizationManager.isActualTransactionActive())return;
   tx.execute(status->{
+   Map<Integer,List<Map<String,Object>>> channelCache=new HashMap<>();
    for(var row:db.pendingOutbox()){
     long id=Jsons.number(row.get("id"));
+    int companyId=Jsons.integer(row.get("companyId"));
     db.stageDelivery(id,"STATION",0,now());
-    for(var channel:records.list("CHANNEL",Jsons.integer(row.get("companyId")),null))
+    for(var channel:channelCache.computeIfAbsent(companyId,c->records.list("CHANNEL",c,null)))
      if(active(channel))db.stageDelivery(id,"WECOM",Jsons.number(channel.get("id")),now());
     db.dispatchOutbox(id);
    }
    return null;
   });
-  for(long id:db.dueDeliveries(now())){
-   var row=claim(id);
-   if(row==null)continue;
-   try{
-    if("STATION".equals(row.get("channelType")))station(row);
-    else external(row);
-   }catch(Exception failure){
-    if(failure instanceof InterruptedException)Thread.currentThread().interrupt();
-    String code=failure instanceof DeliveryFailure known?known.code:"DELIVERY_FAILURE";
-    tx.execute(status->{
-     db.failDelivery(id,String.valueOf(row.get("claimToken")),Jsons.integer(row.get("attempts"))>=MAX_ATTEMPTS?"DEAD":"PENDING",ts(nowInstant().plusSeconds(Math.min(3600,1L<<Math.min(12,Jsons.integer(row.get("attempts")))))),code);
-     db.aggregateDelivery(Jsons.number(row.get("outboxId")));return null;
-    });
-   }
+  for(long id:db.dueDeliveriesByType("STATION",now(),100))processDelivery(id);
+  for(long id:db.dueDeliveriesByType("WECOM",now(),20))processDelivery(id);
+ }
+ private void processDelivery(long id){
+  var row=claim(id);
+  if(row==null)return;
+  try{
+   if("STATION".equals(row.get("channelType")))station(row);
+   else external(row);
+  }catch(Exception failure){
+   if(failure instanceof InterruptedException)Thread.currentThread().interrupt();
+   String code=failure instanceof DeliveryFailure known?known.code:"DELIVERY_FAILURE";
+   tx.execute(status->{
+    db.failDelivery(id,String.valueOf(row.get("claimToken")),Jsons.integer(row.get("attempts"))>=MAX_ATTEMPTS?"DEAD":"PENDING",ts(nowInstant().plusSeconds(Math.min(3600,1L<<Math.min(12,Jsons.integer(row.get("attempts")))))),code);
+    db.aggregateDelivery(Jsons.number(row.get("outboxId")));return null;
+   });
   }
  }
  private Map<String,Object> claim(long id){

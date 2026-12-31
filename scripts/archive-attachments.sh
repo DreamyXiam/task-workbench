@@ -12,8 +12,14 @@ ATTACHMENT_ARCHIVE_ROOT=$(realpath -e -- "$ATTACHMENT_ARCHIVE_ROOT")
 exec 9>/run/lock/task-workbench-object-archive.lock
 flock -n 9 || exit 1
 batch="$(date -u +%Y%m%dT%H%M%SZ)-$(cat /proc/sys/kernel/random/uuid)"
-# Full snapshots trade storage for a simple auditable object archive. Changed files make tar fail.
-tar -C /var/lib/task-workbench -cf - attachments | age -r "$AGE_RECIPIENT" -o "$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age.partial"
-mv -- "$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age.partial" "$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age"
-sha256sum "$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age" > "$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age.sha256"
+# Snapshot handles concurrent attachment deletion/cleanup safely without aborting the archive.
+partial="$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age.partial"
+trap 'rm -f -- "$partial"' EXIT
+set +e
+tar --warning=no-file-removed --warning=no-file-changed --ignore-failed-read -C /var/lib/task-workbench -cf - attachments | age -r "$AGE_RECIPIENT" -o "$partial"
+statuses=("${PIPESTATUS[@]}")
+set -e
+[[ "${statuses[0]}" -le 1 && "${statuses[1]}" -eq 0 ]] || { echo "Archive pipeline failed: tar=${statuses[0]} age=${statuses[1]}" >&2; exit 1; }
+mv -- "$partial" "$ATTACHMENT_ARCHIVE_ROOT/objects-$batch.tar.age"
+(cd "$ATTACHMENT_ARCHIVE_ROOT" && sha256sum "objects-$batch.tar.age" > "objects-$batch.tar.age.sha256")
 echo "Encrypted objects snapshot complete: $batch. Off-host copy and DB reference/hash reconciliation remain required."

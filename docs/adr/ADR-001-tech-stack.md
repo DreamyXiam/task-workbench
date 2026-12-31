@@ -1,6 +1,6 @@
 # ADR-001: Local integration baseline and remaining release gates
 
-Updated2026-10-25 (Asia/Shanghai). Decision: select Boot3.5.16 + MyBatis Starter3.0.5 for this development branch. Production release approval remains pending.
+Updated 2026-12-25 (Asia/Shanghai). Decision: upgraded backend to **Spring Boot 4.1.4 + MyBatis Starter 4.1.0** (`Spring Framework 7.0.12`, `Tomcat 11.0.30`, `Jackson 3.1.9`, `Spring Security 7.1.4`, `Flyway 12.4.0`, `H2 2.4.240`); retired the former Spring VEX exemptions so Trivy SBOM and packaged JAR gates run fail-closed. Production release approval remains pending.
 
 2026-11-01 security patch update: retain the above framework baseline, align Jackson through BOM2.21.7 and all embedded Tomcat artifacts to10.1.61. Backend verification now covers102 tests, including the application-specific Spring MVC exposure guard. See [current dependency review](../release/licenses/REVIEW.md) and [Spring VEX assessment](../security/spring-mvc-vex-review.md). This does not close production acceptance gates.
 
@@ -10,8 +10,8 @@ Updated2026-10-25 (Asia/Shanghai). Decision: select Boot3.5.16 + MyBatis Starter
 |---|---|---|
 | Java | Amazon Corretto21.0.13+10-LTS | Actual compiler/tests/package. Local official archive ZIP CRC checked; vendor detached signature was not independently verified. |
 | Maven |3.9.12|Actual offline repeat runs using dependencies previously resolved from Maven Central.|
-| Backend |Spring Boot3.5.16, MyBatis Starter3.0.5|69 full tests passed before the checkpoint additions; later focused export tests6passed. Final checkpoint evidence is in build-report.|
-| Flyway |11.20.3|H2 V1-V7 migration and full tests passed. Earlier real MySQL V1-V5 smoke used the preceding Flyway11.7.2; do not conflate them.|
+| Backend |Spring Boot 4.1.4, MyBatis Starter 4.1.0|Upgraded on 2026-12-25; full backend verification passed with Spring Framework 7.0.12 / Tomcat 11.0.30 / Jackson 3.1.9.|
+| Flyway |12.4.0|H2 V1-V12 migrations and tests; live MySQL8.4 V1-V11 synced.|
 | PDF |Apache PDFBox3.0.8|Pinned after official release check;6focused export tests passed; PDF CJK requires an operator-supplied licensed TTF.|
 | MySQL |8.4.13|Official ZIP MD5 matched; fresh isolated instance migrated V1-V5 and13HTTP checks passed on2026-10-24. Later V6+ migrations still require MySQL verification.|
 | Node/npm |24.22.1 /11.19.1|Official Node ZIP SHA256 verified; frontend checks previously passed. Clean npm ci on2026-10-25 failed on Windows EPERM; integrity-checked cache extraction recovered245applicable packages, not a ci pass.|

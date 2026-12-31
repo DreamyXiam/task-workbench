@@ -9,7 +9,8 @@ import PageState from '../components/PageState.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import ActionDialog from '../components/ActionDialog.vue'
 import TotpReauthDialog from '../components/TotpReauthDialog.vue'
-const auth=useAuth(),period=ref<string|null>(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit'}).format(new Date()).replace('/','-')),scores=ref<Row[]>([]),runs=ref<Row[]>([]),templates=ref<Row[]>([]),templateId=ref(''),simulation=ref(true),tab=ref(auth.me?.role==='ADMIN'?'runs':'scores'),operationError=ref(''),busy=ref(false),exporting=ref(false),exportFormat=ref('xlsx'),selected=ref<Row|null>(null),detailOpen=ref(false),dialog=ref(false),action=ref(''),row=ref<Row>({}),resource=ref(''),reauthOpen=ref(false),pendingReauthAction=ref<(() => void)|null>(null),{loading,error,run}=useLoad()
+import { previousShanghaiMonth } from '../workflowForms'
+const auth=useAuth(),period=ref<string|null>(previousShanghaiMonth()),scores=ref<Row[]>([]),runs=ref<Row[]>([]),templates=ref<Row[]>([]),templateId=ref(''),simulation=ref(true),tab=ref(auth.me?.role==='ADMIN'?'runs':'scores'),operationError=ref(''),busy=ref(false),exporting=ref(false),exportFormat=ref('xlsx'),selected=ref<Row|null>(null),detailOpen=ref(false),dialog=ref(false),action=ref(''),row=ref<Row>({}),resource=ref(''),reauthOpen=ref(false),pendingReauthAction=ref<(() => void)|null>(null),{loading,error,run}=useLoad()
 const appeals=computed(()=>scores.value.flatMap(s=>(s.appeals??[]).map((a:Row)=>({...a,deptName:s.deptName||s.departmentName,scoreId:s.id}))))
 const indicatorMeta=[
  {key:'timelyRate',label:'按时完成率',weight:'30%',unit:'%'},

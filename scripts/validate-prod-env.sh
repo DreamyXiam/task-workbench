@@ -18,6 +18,7 @@ except Exception:
     raise SystemExit('TOTP key must be base64 encoding of exactly32 random bytes')
 PY
 [[ "${SERVER_ADDRESS:-}" == 127.0.0.1 && "${SERVER_SERVLET_SESSION_COOKIE_SECURE:-}" == true ]] || fail 'Loopback binding and secure cookie required'
+[[ "${SERVER_SERVLET_SESSION_COOKIE_HTTP_ONLY:-}" == true && "${SERVER_SERVLET_SESSION_COOKIE_SAME_SITE:-}" == strict ]] || fail 'HttpOnly and SameSite=strict session cookie required'
 java_version=$(/usr/bin/java -version 2>&1 | head -n 1)
 [[ "$java_version" == *'"21.'* ]] || fail 'Java 21 required; verify security patch against release manifest'
 printf '%s\n' 'Production environment structure valid; release patch approval is still required.'

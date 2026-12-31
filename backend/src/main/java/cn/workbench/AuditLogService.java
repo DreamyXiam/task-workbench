@@ -63,8 +63,16 @@ import static cn.workbench.Records.map;
  static final String FROM=" FROM audit_event e LEFT JOIN app_user u ON u.id=e.actor_id LEFT JOIN company c ON c.id=e.company_id";
  List<Map<String,Object>> rows(Filter f,int limit,int offset){var args=new ArrayList<>(f.args());args.add(limit);args.add(offset);return jdbc.query("SELECT e.id,e.actor_id,u.name,e.company_id,c.name,e.action,e.object_id,e.trace_id,e.delegation_id,e.created_at"+FROM+WHERE+" ORDER BY e.id DESC LIMIT ? OFFSET ?",(rs,n)->map("id",rs.getLong(1),"actorId",rs.getLong(2),"actorName",Objects.requireNonNullElse(rs.getString(3),"已移除人员"),"companyId",rs.getInt(4),"companyName",rs.getInt(4)==0?"全局":Objects.requireNonNullElse(rs.getString(5),"历史公司"),"action",rs.getString(6),"actionLabel",label(rs.getString(6)),"objectType",objectType(rs.getString(6)),"objectId",rs.getLong(7),"traceId",rs.getString(8),"delegationId",rs.getObject(9),"createdAt",rs.getTimestamp(10).toInstant().toString()),args.toArray());}
  public Map<String,Object> page(Policy.Actor a,Integer company,String keyword,String action,String from,String to,int page,int size){
-  if(page<1||page>100000||size<1||size>100)throw TaskService.invalid("分页参数无效");var f=filter(a,company,keyword,action,from,to);long total=jdbc.queryForObject("SELECT COUNT(*)"+FROM+WHERE,Long.class,f.args().toArray());
-  var scope=filter(a,company,null,null,null,null);var actions=jdbc.query("SELECT DISTINCT e.action"+FROM+WHERE+" ORDER BY e.action LIMIT 200",(rs,n)->map("value",rs.getString(1),"label",label(rs.getString(1))),scope.args().toArray());
+  if(page<1||page>100000||size<1||size>100)throw TaskService.invalid("分页参数无效");var f=filter(a,company,keyword,action,from,to);
+  long total;
+  if(keyword==null||keyword.isBlank()){
+   var cArgs=new ArrayList<Object>();cArgs.add(f.args().get(0));cArgs.add(f.args().get(1));cArgs.add(f.args().get(7));cArgs.add(f.args().get(8));cArgs.add(f.args().get(9));cArgs.add(f.args().get(10));cArgs.add(f.args().get(11));cArgs.add(f.args().get(12));
+   total=jdbc.queryForObject("SELECT COUNT(*) FROM audit_event e WHERE (? IS NULL OR e.company_id=?) AND (? IS NULL OR e.action=?) AND (? IS NULL OR e.created_at>=?) AND (? IS NULL OR e.created_at<?)",Long.class,cArgs.toArray());
+  }else{
+   total=jdbc.queryForObject("SELECT COUNT(*)"+FROM+WHERE,Long.class,f.args().toArray());
+  }
+  Integer scopeCompany=(Integer)f.args().get(0);
+  var actions=jdbc.query("SELECT DISTINCT e.action FROM audit_event e WHERE (? IS NULL OR e.company_id=?) ORDER BY e.action LIMIT 200",(rs,n)->map("value",rs.getString(1),"label",label(rs.getString(1))),scopeCompany,scopeCompany);
   return map("items",rows(f,size,(page-1)*size),"total",total,"page",page,"pageSize",size,"actions",actions);
  }
  public List<List<String>> export(Policy.Actor a,Integer company,String keyword,String action,String from,String to){return rows(filter(a,company,keyword,action,from,to),ExportFormats.MAX_ROWS+1,0).stream().map(r->List.of(StatsController.value(r,"id"),StatsController.value(r,"createdAt"),StatsController.value(r,"actorName"),StatsController.value(r,"actorId"),StatsController.value(r,"companyName"),StatsController.value(r,"companyId"),StatsController.value(r,"actionLabel"),StatsController.value(r,"action"),StatsController.value(r,"objectType"),StatsController.value(r,"objectId"),StatsController.value(r,"delegationId"),StatsController.value(r,"traceId"))).toList();}

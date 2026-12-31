@@ -13,6 +13,8 @@ name=$(basename -- "$CLOSED_BINLOG")
 [[ ! -e "$BINLOG_ARCHIVE_ROOT/$name.age" ]] || { echo 'Archive exists; refusing overwrite' >&2; exit 1; }
 # mysqlbinlog validates format/checksum before encryption; no SQL execution.
 mysqlbinlog --verify-binlog-checksum "$CLOSED_BINLOG" >/dev/null
-age -r "$AGE_RECIPIENT" -o "$BINLOG_ARCHIVE_ROOT/$name.age.partial" "$CLOSED_BINLOG"
-mv -- "$BINLOG_ARCHIVE_ROOT/$name.age.partial" "$BINLOG_ARCHIVE_ROOT/$name.age"
-sha256sum "$BINLOG_ARCHIVE_ROOT/$name.age" > "$BINLOG_ARCHIVE_ROOT/$name.age.sha256"
+partial="$BINLOG_ARCHIVE_ROOT/$name.age.partial"
+trap 'rm -f -- "$partial"' EXIT
+age -r "$AGE_RECIPIENT" -o "$partial" "$CLOSED_BINLOG"
+mv -- "$partial" "$BINLOG_ARCHIVE_ROOT/$name.age"
+(cd "$BINLOG_ARCHIVE_ROOT" && sha256sum "$name.age" > "$name.age.sha256")

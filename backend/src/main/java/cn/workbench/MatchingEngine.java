@@ -97,7 +97,9 @@ public final class MatchingEngine {
             long deptId=number(row.get("deptId"));
             if(!allowed.contains(deptId))continue;
             String name=normalize(String.valueOf(row.getOrDefault("name","")));
-            String logical=kind+":"+normalize(String.valueOf(row.getOrDefault("code",name)));
+            Object rawCode=row.get("code");
+            String code=rawCode==null?"":normalize(String.valueOf(rawCode));
+            String logical=kind+":"+(code.isEmpty()?(name.isEmpty()?"#"+row.get("id"):name):code);
             grouped.computeIfAbsent(logical,key->new ArrayList<>()).add(new Source(kind,logical,row,deptId,scope));
         }
         for(var group:grouped.entrySet()) {

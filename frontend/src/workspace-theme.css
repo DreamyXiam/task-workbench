@@ -27,6 +27,10 @@
   --el-fill-color-blank:#18181b; --el-bg-color:#18181b; --el-bg-color-overlay:#222225;
   --el-fill-color-light:#27272a;
 }
+:root[data-theme='dark'] .detail-meta b { color:#f4f4f5 }
+:root[data-theme='dark'] .task-content { color:#e4e4e7 }
+:root[data-theme='dark'] .policy-banner span { color:#d4d4d8 }
+:root[data-theme='dark'] .late-flag { color:#fca5a5 }
 body {background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
 /* Shared management pattern: quiet records, readable metadata, a single action hierarchy. */
 .records-toolbar {display:flex;align-items:center;gap:12px;flex-wrap:wrap}

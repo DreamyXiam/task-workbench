@@ -1,6 +1,8 @@
-# Dependency license and SBOM review — 2026-11-01
+# Dependency license and SBOM review — 2026-12-31
 
-This is a dependency metadata and artifact inspection, not a legal opinion or a blanket compatibility certification. Jackson was patched from 2.21.4 to 2.21.7 through its BOM, and the three Tomcat embed components from 10.1.55 to 10.1.61 through explicit dependency management. Spring Boot 3.5.16 / Spring Framework 6.2.19 and installed runtimes remain unchanged. Original-code publication rights and the AGPL-3.0-only selection were confirmed separately by the owner.
+> **2026-12-31 update:** Backend was upgraded on 2026-12-25 to **Spring Boot 4.1.4**, **Spring Framework 7.0.12**, **Tomcat 11.0.30**, **Jackson 3.1.9**, **Spring Security 7.1.4**, **Flyway 12.4.0**, **MyBatis Starter 4.1.0**, and **H2 2.4.240** (zero VEX exemptions). Regenerated `backend-sbom.cdx.json` and `backend-inventory.csv` should be reviewed from CI artifacts after every manifest change. The 2026-11-01 section below is retained as historical baseline context.
+
+This is a dependency metadata and artifact inspection, not a legal opinion or a blanket compatibility certification. Original-code publication rights and the AGPL-3.0-only selection were confirmed separately by the owner.
 
 ## Evidence and coverage
 
@@ -34,8 +36,8 @@ No tracked image/font/media files were found using `git ls-files` for ttf/otf/wo
 Use the existing Java 21, Node 24.22.1/npm 11.19.1, and Maven 3.9.16 already present for this task; commands do not upgrade project dependencies. From repository root, set `JAVA_HOME` to the existing JDK and prepend the existing Node directory to PATH as needed:
 
 ```powershell
-& E:/apache-maven-3.9.16/bin/mvn.cmd -B '-Dmaven.repo.local=D:/TASK/task-workbench/.cache/m2' -s tooling/compatibility/cache-settings.xml -f backend/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom '-DoutputDirectory=../docs/release/licenses' '-DoutputName=backend-sbom' '-DincludeTestScope=true' '-DincludeLicenseText=true'
-& .cache/node24/node-v24.22.1-win-x64/node.exe .cache/node24/node-v24.22.1-win-x64/node_modules/npm/bin/npm-cli.js sbom --sbom-format=cyclonedx --package-lock-only --prefix frontend > docs/release/licenses/frontend-sbom.cdx.json
+mvn -B -ntp -f backend/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom '-DoutputDirectory=../docs/release/licenses' '-DoutputName=backend-sbom' '-DincludeTestScope=true' '-DincludeLicenseText=true'
+npm sbom --sbom-format=cyclonedx --package-lock-only --prefix frontend > docs/release/licenses/frontend-sbom.cdx.json
 ```
 
 Maven completed with BUILD SUCCESS. Its validator emitted warnings about `meta:enum` and `deprecated` schema keywords, but generated and attached both SBOM formats successfully. JSON parsing, component counts, missing-license checks, lockfile deduplication, and JAR membership reconciliation were performed independently. SBOM timestamps/serial numbers may vary on regeneration. Regenerate and re-review after any manifest/lockfile or distribution artifact change.

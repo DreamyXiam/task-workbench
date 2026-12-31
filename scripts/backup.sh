@@ -22,6 +22,7 @@ cleanup() {
   code=$?
   trap - EXIT
   if $restart_required; then systemctl start task-workbench.service || code=1; fi
+  rm -f -- "$BACKUP_ROOT/$batch.tar.age.partial"
   # Exact known temporary directory only, no recursive shell-built deletion.
   if [[ "$work" == /var/lib/task-workbench/backup-work.* ]]; then rm -rf -- "$work"; fi
   exit "$code"
@@ -30,7 +31,7 @@ trap cleanup EXIT
 systemctl is-active --quiet task-workbench.service || { echo 'App must initially be active' >&2; exit 1; }
 restart_required=true
 systemctl stop task-workbench.service
-! systemctl is-active --quiet task-workbench.service
+if systemctl is-active --quiet task-workbench.service; then echo 'App failed to stop before backup' >&2; exit 1; fi
 # All application writers/scheduled jobs are stopped. No migration or external writer is allowed.
 # Application attachments are immutable objects; replacement writes must use new versions.
 printf 'batch=%s\ncreated_utc=%s\nconsistency=all-writers-stopped\n' "$batch" "$(date -u +%FT%TZ)" > "$work/manifest.txt"
@@ -44,6 +45,6 @@ cp -a /var/lib/task-workbench/attachments "$work/attachments"
 (cd "$work" && sha256sum database.sql attachments.sha256 > batch.sha256)
 tar -C "$work" -cf - manifest.txt database.sql attachments attachments.sha256 batch.sha256 | age -r "$AGE_RECIPIENT" -o "$BACKUP_ROOT/$batch.tar.age.partial"
 mv -- "$BACKUP_ROOT/$batch.tar.age.partial" "$BACKUP_ROOT/$batch.tar.age"
-sha256sum "$BACKUP_ROOT/$batch.tar.age" > "$BACKUP_ROOT/$batch.tar.age.sha256"
+(cd "$BACKUP_ROOT" && sha256sum "$batch.tar.age" > "$batch.tar.age.sha256")
 printf 'Encrypted batch complete: %s\n' "$batch"
 # Copy encrypted files and checksum to offline/off-host storage; verify receipt separately.
