@@ -14,6 +14,8 @@ umask 077
 [[ "$RESTORE_DIRECTORY" == /* && "$RESTORE_DIRECTORY" != / && ! -e "$RESTORE_DIRECTORY" && -f "$BACKUP_FILE" ]] || exit 1
 # This destination must reside on encrypted temporary storage; never use a public web root.
 mkdir -m 700 -- "$RESTORE_DIRECTORY"
+cleanup() { rm -f -- "$RESTORE_DIRECTORY/batch.tar"; }
+trap cleanup EXIT
 age -d -i "$AGE_IDENTITY_FILE" -o "$RESTORE_DIRECTORY/batch.tar" "$BACKUP_FILE"
 # Reject traversal, links, device files and unrecognized members before extraction.
 python3 - "$RESTORE_DIRECTORY/batch.tar" <<'PY'
@@ -35,11 +37,15 @@ import hashlib,re,sys
 from pathlib import Path, PurePosixPath
 root=Path(sys.argv[1]).resolve()
 for manifest in ('batch.sha256','attachments.sha256'):
+    seen=set()
     for line in (root/manifest).read_text().splitlines():
         match=re.fullmatch(r'([0-9a-f]{64})  (.+)',line)
         if not match:
             raise SystemExit('Invalid checksum entry')
         digest,name=match.groups()
+        if name in seen:
+            raise SystemExit('Duplicate checksum entry: '+name)
+        seen.add(name)
         path=PurePosixPath(name)
         allowed=name in {'database.sql','attachments.sha256'} if manifest=='batch.sha256' else (bool(path.parts) and path.parts[0]=='attachments')
         if not allowed or path.is_absolute() or '..' in path.parts:
@@ -47,6 +53,14 @@ for manifest in ('batch.sha256','attachments.sha256'):
         file=root.joinpath(*path.parts)
         if hashlib.sha256(file.read_bytes()).hexdigest()!=digest:
             raise SystemExit('Checksum mismatch: '+name)
+    if manifest=='batch.sha256' and seen!={'database.sql','attachments.sha256'}:
+        raise SystemExit('Incomplete batch.sha256 manifest: '+str(sorted(seen)))
+    if manifest=='attachments.sha256':
+        att_dir=root/'attachments'
+        actual={p.relative_to(root).as_posix() for p in att_dir.rglob('*') if p.is_file()} if att_dir.is_dir() else set()
+        extra=sorted(actual-seen)
+        if extra:
+            raise SystemExit('Unlisted attachment files rejected: '+str(extra[:5]))
 print('Base and attachment hashes verified')
 PY
 # A pre-created EMPTY schema is required, and the restore identity must be restricted to it.

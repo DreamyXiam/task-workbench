@@ -31,3 +31,13 @@ export function previousShanghaiMonth(now=new Date()):string {
   const [year,month]=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit'}).format(now).split('-').map(Number)
   return new Date(Date.UTC(year,month-2,1)).toISOString().slice(0,7)
 }
+
+export function toShanghaiPickerValue(iso?:string|null):string {
+  if(!iso)return ''
+  const parsed=new Date(iso)
+  if(!Number.isFinite(parsed.getTime()))return ''
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(parsed)
+  const get=(type:string)=>parts.find(p=>p.type===type)?.value??'00'
+  const hour=get('hour')==='24'?'00':get('hour')
+  return `${get('year')}-${get('month')}-${get('day')}T${hour}:${get('minute')}:${get('second')}+08:00`
+}

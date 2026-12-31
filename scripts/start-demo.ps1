@@ -33,9 +33,8 @@ try {
 if ($LASTEXITCODE -ne 0 -or $javaVersion -notmatch 'version "21\.') { throw 'JavaPath must be a working supported Java21 executable.' }
 $nodeVersion = (& $NodePath --version | Out-String).Trim()
 $nodeRelease = if ($nodeVersion -match '^v\d+\.\d+\.\d+$') { [version]$nodeVersion.Substring(1) } else { $null }
-$supportedNode = ($nodeVersion -match '^v22\.' -and $nodeRelease -ge [version]'22.23.4') -or
-    ($nodeVersion -match '^v24\.' -and $nodeRelease -ge [version]'24.22.1')
-if ($LASTEXITCODE -ne 0 -or -not $supportedNode) { throw 'NodePath must be Node22.23.4 or later in the Node22 line, or Node24.22.1 or later in the Node24 line.' }
+$supportedNode = ($nodeVersion -match '^v24\.' -and $nodeRelease -ge [version]'24.22.1')
+if ($LASTEXITCODE -ne 0 -or -not $supportedNode) { throw 'NodePath must be Node24.22.1 or later in the Node24 LTS line (matching frontend/package.json).' }
 foreach ($port in @($BackendPort,$FrontendPort)) {
     $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,$port)
     try { $listener.Start() } catch { throw "Port $port is already in use; choose another port." } finally { $listener.Stop() }

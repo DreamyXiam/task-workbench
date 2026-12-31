@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { allowed, validateAssignment, kpiDisplayScore, canReadKpiScores, reworkDepartmentOptions, overdue, statuses, date } from '../src/domain'
-import { ApiError, api, transport, resetSessionBoundary, sessionEpoch, onSessionExpired } from '../src/api'
+import { ApiError, api, randomUuid, transport, resetSessionBoundary, sessionEpoch, onSessionExpired } from '../src/api'
+import { guardRoute } from '../src/route-guard'
 import { lastDataUpdatedAt,markDataUpdated } from '../src/data-refresh'
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuth } from '../src/stores/auth'
@@ -90,5 +91,15 @@ describe('real KPI and cross-company action contracts',()=>{
   expect(res).toEqual({ok:true})
   expect(csrfCalls).toBe(2)
   expect(postTokens).toEqual(['token-1','token-2'])
+ })
+ it('generates valid v4 UUIDs via randomUuid fallback',()=>{
+  const id=randomUuid()
+  expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+ })
+ it('guards company admin, delegated contexts, and disabled features',()=>{
+  expect(guardRoute('/reports',{id:'1',name:'a',accountSuffix:'0001',role:'ADMIN',companyId:'1',scopes:[]})).toBe('/')
+  expect(guardRoute('/reports',{id:'1',name:'g',accountSuffix:'0001',role:'ADMIN',companyId:null as any,scopes:[]})).toBe(true)
+  expect(guardRoute('/notifications',{id:'2',name:'d',accountSuffix:'0002',role:'DEPT_HEAD',companyId:'1',scopes:[],delegation:{id:1,delegatorId:3,companyId:1,deptId:3,permissions:['receive'],validUntil:'2027-01-01T00:00:00Z'}})).toBe('/tasks')
+  expect(guardRoute('/kpi',{id:'3',name:'h',accountSuffix:'0003',role:'DEPT_HEAD',companyId:'1',scopes:[],permissions:['TASK_VIEW']})).toBe('/')
  })
 })

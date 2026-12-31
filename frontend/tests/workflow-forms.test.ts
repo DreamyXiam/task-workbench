@@ -15,7 +15,8 @@ describe('handover form safeguards',()=>{
  it('bounds a transaction batch and rejects duplicate subtask selections',()=>{expect(validateHandoverSelection([],'transfer')).not.toBe('');expect(validateHandoverSelection(Array.from({length:101},(_,i)=>({subTaskId:i+1,userId:2,version:3})),'transfer')).not.toBe('');expect(validateHandoverSelection([{subTaskId:1,userId:2,version:3},{subTaskId:'1',userId:3,version:3}],'transfer')).not.toBe('')})
 })
 
-import { previousShanghaiMonth } from '../src/workflowForms'
+import { previousShanghaiMonth, toShanghaiPickerValue } from '../src/workflowForms'
 describe('closed simulation period',()=>{
  it('defaults to the previous Shanghai month across a year boundary',()=>{expect(previousShanghaiMonth(new Date('2026-12-31T16:30:00Z'))).toBe('2026-12');expect(previousShanghaiMonth(new Date('2026-12-31T15:30:00Z'))).toBe('2026-11')})
+ it('converts UTC ISO timestamps to +08:00 picker strings without an 8-hour shift',()=>{expect(toShanghaiPickerValue('2026-12-31T06:35:57.123Z')).toBe('2026-12-31T14:35:57+08:00');expect(toShanghaiPickerValue('2026-12-31T16:00:00Z')).toBe('2027-01-01T00:00:00+08:00');expect(toShanghaiPickerValue(null)).toBe('')})
 })

@@ -12,3 +12,4 @@ server:
         secure: false
 task:
   jobs-enabled: false
+  storage-root: ${java.io.tmpdir}/task-workbench-test-attachments

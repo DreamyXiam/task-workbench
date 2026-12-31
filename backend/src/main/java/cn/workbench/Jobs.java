@@ -1,16 +1,17 @@
 package cn.workbench;
-import org.springframework.stereotype.Component;import org.springframework.context.annotation.Bean;import org.springframework.scheduling.TaskScheduler;import org.springframework.scheduling.annotation.Scheduled;import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;import org.springframework.transaction.support.TransactionTemplate;import org.springframework.transaction.PlatformTransactionManager;import org.springframework.beans.factory.annotation.Value;import java.time.*;import java.util.*;
+import org.springframework.stereotype.Component;import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;import org.springframework.context.annotation.Bean;import org.springframework.scheduling.TaskScheduler;import org.springframework.scheduling.annotation.Scheduled;import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;import org.springframework.transaction.support.TransactionTemplate;import org.springframework.transaction.PlatformTransactionManager;import org.springframework.beans.factory.annotation.Value;import java.time.*;import java.util.*;
 @Component public class Jobs {
  static final ZoneId SHANGHAI=ZoneId.of("Asia/Shanghai");
  final Store db;final Records r;final KpiController kpi;final TransactionTemplate tx;final boolean enabled;
  public Jobs(Store d,Records r,KpiController k,PlatformTransactionManager manager,@Value("${task.jobs-enabled:true}")boolean enabled){db=d;this.r=r;kpi=k;tx=new TransactionTemplate(manager);this.enabled=enabled;}
- @Bean static TaskScheduler taskScheduler(){var scheduler=new ThreadPoolTaskScheduler();scheduler.setPoolSize(3);scheduler.setThreadNamePrefix("wb-job-");scheduler.setWaitForTasksToCompleteOnShutdown(true);scheduler.setAwaitTerminationSeconds(10);return scheduler;}
+ @Bean @ConditionalOnProperty(name="task.jobs-enabled",havingValue="true",matchIfMissing=true) static TaskScheduler taskScheduler(){var scheduler=new ThreadPoolTaskScheduler();scheduler.setPoolSize(3);scheduler.setThreadNamePrefix("wb-job-");scheduler.setWaitForTasksToCompleteOnShutdown(true);scheduler.setAwaitTerminationSeconds(10);return scheduler;}
  @Scheduled(fixedDelayString="${TASK_OUTBOX_DELAY_MS:5000}") public void outbox(){if(!enabled)return;try{new WecomDelivery(db,r,tx).run();}catch(Exception e){java.util.logging.Logger.getLogger(Jobs.class.getName()).severe("OUTBOX_WORKER_FAILED");}}
 
- @Scheduled(fixedDelayString="${TASK_JOB_DELAY_MS:60000}") public void reminders(){if(!enabled)return;Instant now=Instant.now();
-  for(var sub:r.list("SUB_TASK",null,null)){
-   if(Set.of("SUBMITTED","ACCEPTED","CANCELLED").contains(sub.get("status")))continue;
-   var task=r.get(Jsons.number(sub.get("taskId")));
+ @Scheduled(fixedDelayString="${TASK_JOB_DELAY_MS:60000}") public void reminders(){if(!enabled)return;Instant now=Instant.now();Map<Long,Map<String,Object>> taskCache=new HashMap<>();
+  for(var raw:db.activeSubTasks()){
+   var sub=r.view(raw,true);
+   if(Set.of("SUBMITTED","ACCEPTED","CANCELLED").contains(sub.get("status"))||Boolean.TRUE.equals(sub.get("gapClosed")))continue;
+   var task=taskCache.computeIfAbsent(Jsons.number(sub.get("taskId")),r::get);
    if(Set.of("DRAFT","PENDING_ACCEPTANCE","PENDING_ACCEPTANCE_WITH_GAP","COMPLETED","CANCELLED").contains(task.get("status")))continue;
    Instant deadline=Records.instant(sub.get("deadline"));String type=null;
    if(deadline.isBefore(now))type="OVERDUE-"+LocalDate.now(SHANGHAI);
@@ -25,9 +26,10 @@ import org.springframework.stereotype.Component;import org.springframework.conte
     once("REMINDER-"+sub.get("id")+"-"+type,()->{
      var current=r.lock(Jsons.number(task.get("id")));
      var lateSub=r.lock(Jsons.number(sub.get("id")));
-     if(Set.of("SUBMITTED","ACCEPTED","CANCELLED").contains(lateSub.get("status")))return;
+     if(Set.of("SUBMITTED","ACCEPTED","CANCELLED").contains(lateSub.get("status"))||Boolean.TRUE.equals(lateSub.get("gapClosed")))return;
      if(Set.of("DRAFT","PENDING_ACCEPTANCE","PENDING_ACCEPTANCE_WITH_GAP","COMPLETED","CANCELLED").contains(current.get("status")))return;
      Instant latestDeadline=Records.instant(lateSub.get("deadline"));
+     if(event.startsWith("OVERDUE-")&&!latestDeadline.isBefore(now))return;
      if(latestDeadline.isBefore(now)){
       if(!Boolean.TRUE.equals(current.get("everOverdue"))){current.put("everOverdue",true);r.save(current);}
       boolean wasOverdue=Boolean.TRUE.equals(lateSub.get("everOverdue"));
@@ -44,7 +46,7 @@ import org.springframework.stereotype.Component;import org.springframework.conte
     });
    }
   }
-  lockKpi();monthly();once("PURGE-IDEMPOTENCY-"+LocalDate.now(SHANGHAI),()->db.purgeIdempotency(java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(7)))));
+  lockKpi();monthly();once("PURGE-HISTORY-"+LocalDate.now(SHANGHAI),()->{db.purgeIdempotency(java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(7))));db.purgeJobs(java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(90))));db.purgeDeliveries(java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(30))));db.purgeOutbox(java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(30))));});
  }
  void lockKpi(){
   for(var raw:db.list("KPI_RUN",null,null)){
@@ -54,6 +56,6 @@ import org.springframework.stereotype.Component;import org.springframework.conte
     once("KPI-LOCK-"+run.get("id"),()->{var current=r.lock(Jsons.number(run.get("id")));current.put("lockedAt",Instant.now().toString());current.put("status","LOCKED");r.save(current);});
   }
  }
- @Scheduled(cron="0 0 2 1 * *",zone="Asia/Shanghai") public void monthly(){if(!enabled)return;YearMonth period=YearMonth.now(SHANGHAI).minusMonths(1);for(var company:r.list("COMPANY",null,null)){if(!Boolean.TRUE.equals(company.get("enabled")))continue;for(var template:r.list("KPI_TEMPLATE",null,null))if(Boolean.TRUE.equals(template.get("approved")))once("KPI-MONTH-"+company.get("id")+"-"+period+"-"+template.get("id"),()->kpi.run(new Policy.Actor(0,"ADMIN",Jsons.integer(company.get("id")),null,0),Records.map("companyId",company.get("id"),"period",period.toString(),"templateId",template.get("id"),"simulation",false)));}}
- void once(String key,Runnable work){try{tx.execute(status->{db.startJob(key);work.run();db.finishJob(key);return null;});}catch(org.springframework.dao.DuplicateKeyException alreadyDone){}catch(Exception e){java.util.logging.Logger.getLogger(Jobs.class.getName()).severe("JOB_FAILED key="+key+" type="+e.getClass().getSimpleName());}}
+ @Scheduled(cron="0 0 2 1 * *",zone="Asia/Shanghai") public void monthly(){if(!enabled)return;YearMonth period=YearMonth.now(SHANGHAI).minusMonths(1);var templates=r.list("KPI_TEMPLATE",null,null).stream().filter(t->Boolean.TRUE.equals(t.get("approved"))).toList();if(templates.isEmpty())return;for(var company:r.list("COMPANY",null,null)){if(!Boolean.TRUE.equals(company.get("enabled")))continue;for(var template:templates)once("KPI-MONTH-"+company.get("id")+"-"+period+"-"+template.get("id"),()->kpi.run(new Policy.Actor(0,"ADMIN",Jsons.integer(company.get("id")),null,0),Records.map("companyId",company.get("id"),"period",period.toString(),"templateId",template.get("id"),"simulation",false)));}}
+ void once(String key,Runnable work){if(db.jobExists(key)>0)return;try{tx.execute(status->{db.startJob(key);work.run();db.finishJob(key);return null;});}catch(org.springframework.dao.DuplicateKeyException alreadyDone){}catch(Exception e){java.util.logging.Logger.getLogger(Jobs.class.getName()).severe("JOB_FAILED key="+key+" type="+e.getClass().getSimpleName());}}
 }

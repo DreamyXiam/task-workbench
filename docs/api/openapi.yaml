@@ -126,7 +126,36 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page number (returns paged envelope when provided)."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page size (1-100)."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional case-insensitive keyword filter."
+          }
+        ]
       },
       "post": {
         "operationId": "OrganizationController_post_api_v1_admin_companies",
@@ -829,7 +858,36 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page number (returns paged envelope when provided)."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page size (1-100)."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional case-insensitive keyword filter."
+          }
+        ]
       },
       "post": {
         "operationId": "OrganizationController_post_api_v1_admin_departments",
@@ -1827,7 +1885,36 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page number (returns paged envelope when provided)."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page size (1-100)."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional case-insensitive keyword filter."
+          }
+        ]
       },
       "post": {
         "operationId": "OrganizationController_post_api_v1_admin_notification_channels",
@@ -2530,7 +2617,36 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page number (returns paged envelope when provided)."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page size (1-100)."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional case-insensitive keyword filter."
+          }
+        ]
       },
       "post": {
         "operationId": "OrganizationController_post_api_v1_admin_rules",
@@ -3233,7 +3349,36 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page number (returns paged envelope when provided)."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page size (1-100)."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional case-insensitive keyword filter."
+          }
+        ]
       },
       "post": {
         "operationId": "OrganizationController_post_api_v1_admin_tags",
@@ -3936,7 +4081,36 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page number (returns paged envelope when provided)."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional page size (1-100)."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional case-insensitive keyword filter."
+          }
+        ]
       },
       "post": {
         "operationId": "OrganizationController_post_api_v1_admin_users",
@@ -4681,7 +4855,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Supports txt, pdf, png, jpg/jpeg, doc, xls, and validated zip archives."
       }
     },
     "/api/v1/attachments/{id}/download": {
@@ -4839,6 +5014,12 @@
                 }
               },
               "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -5194,7 +5375,65 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
       }
     },
     "/api/v1/auth/change-password": {
@@ -8986,7 +9225,27 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD inclusive start date"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD inclusive end date"
+          }
+        ]
       }
     },
     "/api/v1/stats/export": {
@@ -9131,6 +9390,24 @@
               ],
               "default": "xlsx"
             }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD inclusive start date"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD inclusive end date"
           }
         ],
         "description": "Fresh TOTP required;5000rows/200PDFpages; actor/scope/time watermark;2second user throttle and2global concurrency. PDF needs trusted TASK_EXPORT_FONT TTF."
@@ -9251,7 +9528,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "focus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "all | attention | active"
+          }
+        ]
       }
     },
     "/api/v1/sub-tasks/mine": {
@@ -10644,6 +10932,24 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Optional company filter for authorized leaders/global admin."
+          },
+          {
+            "name": "keyWork",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter key-work tasks."
           }
         ]
       },
@@ -12394,7 +12700,49 @@
           }
         },
         "x-verification-status": "source-derived checkpoint; see owner reports for executed scope",
-        "operationId": "get__api_v1_matching_feedback"
+        "operationId": "get__api_v1_matching_feedback",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/organization/appointments": {
@@ -12427,7 +12775,18 @@
           }
         },
         "x-verification-status": "source-derived checkpoint; see owner reports for executed scope",
-        "operationId": "get__api_v1_organization_appointments"
+        "operationId": "get__api_v1_organization_appointments",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Filter appointments by user ID."
+          }
+        ]
       }
     },
     "/api/v1/organization/appointments/{id}": {
@@ -12944,7 +13303,18 @@
           }
         },
         "x-verification-status": "source-derived checkpoint; see owner reports for executed scope",
-        "operationId": "get__api_v1_kpi_calendar_policy"
+        "operationId": "get__api_v1_kpi_calendar_policy",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Target company ID."
+          }
+        ]
       }
     },
     "/api/v1/kpi/calendar-versions": {
@@ -13342,7 +13712,12 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -13379,7 +13754,25 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
+          }
+        ]
       }
     },
     "/api/v1/collections/{id}": {
@@ -13420,7 +13813,12 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/v1/collections/{id}/draft": {
@@ -13439,6 +13837,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13471,7 +13879,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/collections/{id}/submit": {
@@ -13490,6 +13904,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13522,7 +13946,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/collections/{id}/export": {
@@ -13558,7 +13988,12 @@
           "403": {
             "description": "无权限或需二次验证"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/v1/tasks/{id}/work-item-members": {
@@ -13608,7 +14043,12 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/v1/tasks/{id}/work-items": {
@@ -13627,6 +14067,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13659,7 +14109,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/work-items/{id}": {
@@ -13678,6 +14134,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13710,7 +14176,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/tasks/{id}/key-work/configure": {
@@ -13729,6 +14201,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13761,7 +14243,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/tasks/{id}/key-work/fill": {
@@ -13780,6 +14268,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13812,7 +14310,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/tasks/{id}/key-work/feedback": {
@@ -13831,6 +14335,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13863,7 +14377,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/admin/role-permissions": {
@@ -13892,7 +14412,12 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/v1/admin/role-permissions/{role}": {
@@ -13909,6 +14434,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "requestBody": {
@@ -13941,7 +14476,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/audit/export": {
@@ -13961,16 +14502,80 @@
                 "csv"
               ]
             }
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "导出文件流"
+            "description": "导出文件流",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           },
           "403": {
             "description": "无权限或需二次验证"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/v1/attachments/{id}": {
@@ -13989,6 +14594,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
           }
         ],
         "responses": {
@@ -14011,7 +14626,13 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/api/v1/notifications/read-all": {
@@ -14040,7 +14661,25 @@
           "422": {
             "description": "参数错误"
           }
-        }
+        },
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required UUID idempotency key for business writes."
+          }
+        ]
       }
     }
   },
@@ -14412,6 +15051,27 @@
             "items": {
               "$ref": "#/components/schemas/Scope"
             }
+          },
+          "testAccess": {
+            "type": "boolean"
+          },
+          "delegation": {
+            "type": "object",
+            "nullable": true
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deptName": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

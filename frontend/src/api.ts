@@ -21,12 +21,23 @@ function stripCsrfHeaders(headers:Record<string,string>,headerName?:string):Reco
  }
  return next
 }
+export function randomUuid():string{
+ const c=globalThis.crypto
+ if(c?.randomUUID)return c.randomUUID()
+ const bytes=new Uint8Array(16)
+ if(c?.getRandomValues)c.getRandomValues(bytes)
+ else for(let i=0;i<16;i++)bytes[i]=Math.floor(Math.random()*256)
+ bytes[6]=(bytes[6]&0x0f)|0x40
+ bytes[8]=(bytes[8]&0x3f)|0x80
+ const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
+ return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`
+}
 async function request<T=any>(path:string,method:string,data?:unknown,config:AxiosRequestConfig={},retriedCsrf=false):Promise<T>{
  const started=epoch
  const headers:Record<string,string>={}
  const existingHeaders=(config.headers??{}) as Record<string,string>
  let tokenHeaderName:string|undefined
- if(!['GET','HEAD'].includes(method)){const token=await csrfToken();tokenHeaderName=token.headerName;headers[token.headerName]=token.token;if(!path.startsWith('/auth/')&&!existingHeaders['Idempotency-Key'])headers['Idempotency-Key']=crypto.randomUUID()}
+ if(!['GET','HEAD'].includes(method)){const token=await csrfToken();tokenHeaderName=token.headerName;headers[token.headerName]=token.token;if(!path.startsWith('/auth/')&&!existingHeaders['Idempotency-Key'])headers['Idempotency-Key']=randomUuid()}
  if(epoch!==started)throw new ApiError(0,'STALE_SESSION','身份已切换，请重试')
  let res
  try{res=await transport.request({...config,url:path,method,data,headers:{...headers,...existingHeaders}})}catch(error){if(axios.isAxiosError(error))throw new ApiError(0,'NETWORK_ERROR','网络连接失败，请检查网络后重试');throw error}

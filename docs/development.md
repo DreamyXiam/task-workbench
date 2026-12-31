@@ -17,7 +17,7 @@ npm run build
 Set-Location ..
 ```
 
-The combined equivalent is `./scripts/verify.ps1`. For a machine containing only legacy Maven cache, `./scripts/verify.ps1 -OfflineBackend` adds `-o -Poffline-verification`; the output tests code under that older dependency graph only. It does not close CDEX-002 or CDEX-038. A clean online candidate build remains mandatory.
+The combined equivalent is `./scripts/verify.ps1`. For a machine containing an already-populated local Maven cache, `./scripts/verify.ps1 -Offline` adds `-o` (using the same dependency versions, only disabling network access). It does not replace a clean online CI build.
 
 Use a local/demo profile only for synthetic fixtures. Read backend configuration before setting variables; Spring does not auto-load .env files. Set a unique TASK_BOOTSTRAP_PASSWORD in the process, never in source or command history. Local HTTP cookies are permitted only in the explicitly selected demo profile. Production must reject missing credentials, use HTTPS secure cookies, loopback listeners, MySQL and an external TOTP encryption key. See README for the implemented demo launch command.
 

@@ -22,6 +22,7 @@ cleanup() {
   code=$?
   trap - EXIT
   if $restart_required; then systemctl start task-workbench.service || code=1; fi
+  rm -f -- "$BACKUP_ROOT/$batch.tar.age.partial"
   # Exact known temporary directory only, no recursive shell-built deletion.
   if [[ "$work" == /var/lib/task-workbench/backup-work.* ]]; then rm -rf -- "$work"; fi
   exit "$code"
@@ -44,6 +45,6 @@ cp -a /var/lib/task-workbench/attachments "$work/attachments"
 (cd "$work" && sha256sum database.sql attachments.sha256 > batch.sha256)
 tar -C "$work" -cf - manifest.txt database.sql attachments attachments.sha256 batch.sha256 | age -r "$AGE_RECIPIENT" -o "$BACKUP_ROOT/$batch.tar.age.partial"
 mv -- "$BACKUP_ROOT/$batch.tar.age.partial" "$BACKUP_ROOT/$batch.tar.age"
-sha256sum "$BACKUP_ROOT/$batch.tar.age" > "$BACKUP_ROOT/$batch.tar.age.sha256"
+(cd "$BACKUP_ROOT" && sha256sum "$batch.tar.age" > "$batch.tar.age.sha256")
 printf 'Encrypted batch complete: %s\n' "$batch"
 # Copy encrypted files and checksum to offline/off-host storage; verify receipt separately.

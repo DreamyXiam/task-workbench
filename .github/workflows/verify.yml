@@ -25,8 +25,6 @@ jobs:
           cache: maven
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: mvn -B -ntp -f backend/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DincludeTestScope=true
-      - name: Unfiltered backend advisory evidence
-        run: docker run --rm -v "$PWD:/repo" aquasec/trivy:0.67.2@sha256:e2b22eac59c02003d8749f5b8d9bd073b62e30fefaef5b7c8371204e0a4b0c08 sbom --severity HIGH,CRITICAL --format json --output /repo/backend/target/trivy-sbom-unfiltered.json /repo/backend/target/bom.json
       - name: Resolved backend dependency vulnerability gate
         run: docker run --rm -v "$PWD:/repo" aquasec/trivy:0.67.2@sha256:e2b22eac59c02003d8749f5b8d9bd073b62e30fefaef5b7c8371204e0a4b0c08 sbom --severity HIGH,CRITICAL --exit-code 1 --format json --output /repo/backend/target/trivy-sbom.json /repo/backend/target/bom.json
       - name: Packaged backend vulnerability gate
@@ -44,7 +42,6 @@ jobs:
           path: |
             backend/target/surefire-reports
             backend/target/trivy-sbom.json
-            backend/target/trivy-sbom-unfiltered.json
             backend/target/trivy-jar.json
             backend/target/bom.*
   frontend:
@@ -87,5 +84,8 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" aquasec/trivy:0.67.2@sha256:e2b22eac59c02003d8749f5b8d9bd073b62e30fefaef5b7c8371204e0a4b0c08 fs --scanners vuln,misconfig --include-dev-deps --severity HIGH,CRITICAL --exit-code 1 /repo
       - name: Operational template consistency
         run: python3 scripts/check-operations.py
-      - name: Shell syntax
-        run: for file in scripts/*.sh; do bash -n "$file"; done
+      - name: Shell syntax and dry-run guards
+        run: |
+          for file in scripts/*.sh; do bash -n "$file"; done
+          if command -v shellcheck >/dev/null; then shellcheck scripts/*.sh; fi
+          for file in backup.sh archive-binlog.sh archive-attachments.sh restore-isolated.sh; do bash "scripts/$file" | grep -q 'DRY RUN'; done
